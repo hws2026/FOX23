@@ -1,5 +1,5 @@
-import {starterSummary247} from './team-setup247.js?v=update247';
-import {esc} from './graphics.js?v=update246';
+import {starterSummary247} from './team-setup247.js?v=update248';
+import {esc} from './graphics.js?v=update248';
 let selected='',generation=0;
 export function libraryView(){return `<div class="section-heading"><div><h2>Team library</h2><p>Save teams once. Choose home and away teams to load their roster, assigned assets, and published starters into Team Builder.</p></div></div><div id="team-library-content" aria-live="polite">Loading saved teams…</div>`;}
 export async function bindLibrary({act,state,open,toast,imageFile}){

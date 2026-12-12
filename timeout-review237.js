@@ -1,4 +1,4 @@
-import {renderGraphics,updateClocks} from './graphics.js?v=update246';
+import {renderGraphics,updateClocks} from './graphics.js?v=update248';
 import {caseState233} from './graphics-audit233-model.js?v=update240';
 import {freezeFrame234} from './graphics-freeze234.js?v=update246';
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));

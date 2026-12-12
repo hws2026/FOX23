@@ -1,0 +1,26 @@
+FOX23 UPDATE 248 — COMPLETE LOCAL PACKAGE
+
+This folder and ZIP contain the complete local application and bundled assets.
+They are not a patch-only update. No GitHub or hosted-show login is required.
+
+1. Export your show from the existing controller as a backup.
+2. Stop the previous local server with Ctrl+C in its terminal. An older server
+   on port 5502 can otherwise keep serving a different package folder.
+3. Extract this entire ZIP, keeping every file and folder together.
+4. Run Start Local Show.command on Mac or Start Local Show.bat on Windows.
+   Python 3 is required. The launcher prints the folder it is serving.
+5. Use the same browser profile at http://127.0.0.1:5502/index.html and keep the
+   launcher's terminal open. Do not open index.html directly.
+
+Your browser-saved show remains at the same address. On another computer,
+import your show backup and reselect local media and capture permissions.
+Do not clear browser storage to resolve a startup error.
+
+First startup needs internet for the browser runtime; online feeds also need
+internet. This is not a guarantee of fully offline operation.
+See LOCAL-SHOW.txt for detailed instructions and troubleshooting.
+
+Build: 248
+Source snapshot: staged Git tree 22d80c515931664c4998b79bd5e9b73484a8c23c
+Base commit: 4db2b75f074d678ae597252c033d406a1a11b37b
+PACKAGE-248.sha256.json records every packaged file's SHA-256 digest.

@@ -8,7 +8,7 @@ const source=fs.readFileSync(new URL('../panel.js',import.meta.url),'utf8');
 // Cue saving and confirmed selection
 {
 const perform=source.split('\n').find(line=>line.startsWith('async function perform('));
-const helpers=source.slice(source.indexOf('function cueValueMatches241('),source.indexOf('\n',source.indexOf('async function saveCue(){')));
+const helpers=source.slice(source.indexOf('function cueValueMatches241('),source.indexOf('\n',source.indexOf('async function saveCue(')));
 const selection=source.split('\n').find(line=>line.startsWith('const selectGraphic='));
 
 function fixture(preview,fields={}){

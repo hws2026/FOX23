@@ -1,6 +1,6 @@
 # WLD SPORTS — complete show package
 
-For a local show on another computer, extract the **entire ZIP**, then follow [LOCAL-SHOW.txt](LOCAL-SHOW.txt). Run `Start Local Show.command` on Mac or `Start Local Show.bat` on Windows. The launcher checks required files and opens `http://127.0.0.1:5502/index.html`. Python 3 and an internet connection for the browser runtime are required. Do not open `index.html` directly. An UPDATE ZIP alone is not a complete installation.
+For a local show on another computer, extract the **entire complete local package**, then follow [LOCAL-SHOW.txt](LOCAL-SHOW.txt). Run `Start Local Show.command` on Mac or `Start Local Show.bat` on Windows. The launcher checks required files and opens `http://127.0.0.1:5502/index.html`. Python 3 and an internet connection for the browser runtime are required. Do not open `index.html` directly. Only downloads explicitly labeled **patch-only** need an existing installation; check the package read-me rather than its filename.
 
 On the original computer, use **Output & files → Export show**. On the destination computer, start the local panel and import that JSON. Re-select local videos and browser/window captures on the destination computer. Keep backups of your show exports.
 

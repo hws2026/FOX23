@@ -17,7 +17,7 @@ function startRuntime239(){return new Promise((resolve,reject)=>{
  };
  const deadline=setTimeout(()=>fail(Object.assign(Error('The show engine did not finish starting within 60 seconds. Last step: '+stage+' Reload controller to retry.'),{code:'RUNTIME_INIT_TIMEOUT'})),60000);
  try{
-  worker=new Worker(new URL('runtime-worker.js?v=update247'+(cloudEnabled?'&cloud=1':''),base));
+  worker=new Worker(new URL('runtime-worker.js?v=update248'+(cloudEnabled?'&cloud=1':''),base));
   worker.onmessage=({data})=>{
    if(workerFailure)return;
    if(data.kind==='runtime-startup'){

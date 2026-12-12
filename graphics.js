@@ -1,10 +1,10 @@
 import {campaignGraphic,fitCampaign240} from './campaign240.js?v=update240';
 import{graphic219,names219,fitAdditions219}from'./additions219.js?v=update240';
-import{renderBottomScores}from'./scores-render203.js?v=update246';
+import{renderBottomScores}from'./scores-render203.js?v=update248';
 // Warm the exit artwork before the first operator OUT command.
 const scorebugExitFrames211=Array.from({length:51},(_,i)=>{const img=new Image();img.src=new URL('./assets/scorebug-out219/'+String(i).padStart(2,'0')+'.svg',import.meta.url).href;return img;});
 import{extraGraphic,extraNames}from'./extras194.js?v=update240';
-import{splitGraphic,syncSplitMedia,preserveSplitSource}from'./split192.js?v=update240';
+import{splitGraphic,syncSplitMedia,preserveSplitSource}from'./split192.js?v=update248';
 import{applyCueHighlights}from'./highlights233.js?v=update240';
 import{conferenceTransition,playerTeaser,seriesHistory,crewLowerThird}from'./custom192.js?v=teaser209';
 import {newsGraphic,pregamePlayer,studioTransition,countdownMarkup,updateKickoff} from './pregame.js?v=update240';
@@ -157,6 +157,14 @@ export function selectedGraphicMotion(s,c){
  const saved=selected&&motionKey(selected)===key?selected:s.program.cueLibrary?.[key];
  const motion=saved?.outTransition||saved?.transition||c.outTransition||c.transition;return motion==='fade'?'fade':c.type==='transition'&&['pattern','teamwall','networkwall'].includes(motion)?motion:'auto';
 }
+function canUpdateLineupInPlace248(layer,c,previousType){
+ if(!['offense','defense'].includes(c.type)||previousType!==c.type||layer.dataset.team!==c.team||!layer.firstElementChild)return false;
+ const handoff=layer._handoffMotion232;
+ if(handoff&&!['finished','idle'].includes(handoff.playState))return false;
+ // Removing animate-in while rails are still entering exposes their held pose.
+ // Let the normal interruption path handle a new take until that IN settles.
+ return !layer.classList.contains('animate-in')||!hasUnfinishedGraphicMotion233(layer);
+}
 export function renderGraphics(root,s,preview=false){
 root.classList.toggle('is-preview',preview);const c=preview?s.preview:s.program.graphic;let graphic=campaignGraphic(s,c)||graphic219(s,c)||extraGraphic(s,c);if(c.type==='splitview')graphic=splitGraphic(s,c);if(c.type==='crewfour')graphic=crewLowerThird(s,c);if(c.type==='playertease')graphic=playerTeaser(s,c);if(c.type==='serieshistory')graphic=seriesHistory(s,c);if(c.type==='talent')graphic=talentCredentials(s,c);if(c.type==='storytease')graphic=storyTeaser(s,c);if(c.type==='breaking')graphic=newsGraphic(s,c);if(c.type==='pregameplayer')graphic=pregamePlayer(s,c);if(preview&&c.type==='countdown')graphic=countdownMarkup(s,c);if(c.type==='intro')graphic=openingIntro(s,c);if(c.type==='referee')graphic=referee(s,c);if(c.type==='standings')graphic=standings(s,c);if(c.type==='transition')graphic=broadcastTransition(s,['pattern','teamwall','networkwall'].includes(c.transition)?{...c,transitionStyle:c.transition}:c);if(c.type==='period')graphic=matchup(s,c);if(['matchup','final'].includes(c.type))graphic=resultBanner(s,c);if(c.type==='announcers')graphic=announcers(s,c);if(c.type==='sponsor')graphic=sponsor(s,c);if(['offense','defense'].includes(c.type))graphic=lineup(s,c);if(c.type==='quarterback')graphic=quarterback(s,c);if(c.type==='weather')graphic=weather(s,c);if(c.type==='scoringdrive')graphic=scoringDrive(s,c);if(c.type==='reporter')graphic=reporter(s,c);if(c.type==='player')graphic=playerSpotlight(s,c);if(c.type==='stats')graphic=playerStatistics(s,c);if(c.type==='coach')graphic=coachDock(s,c);if(c.type==='situation')graphic=situation(s,c);if(c.type==='break')graphic=commercial(s,c);if(c.type==='lowerthird')graphic=lower(s,c);if(c.type==='teamstats')graphic=compare(s,c);if(c.type==='roster')graphic=rosterGraphic(s,c);if(c.type==='event')graphic=event(s,c);
 const hidesBug=(suppressBug.includes(c.type)&&!(c.type==='transition'&&c.transitionStyle==='matchup'))||(c.type==='coach'&&c.coachLayout==='ribbon');
@@ -168,7 +176,7 @@ if(!layer){layer=document.createElement('div');layer.className='graphics-layer';
 const bugMotion=selectedGraphicMotion(s,{type:'scorebug',transition:root.querySelector('.bug-wrap')?.dataset.motion});
 const previousType=layer.dataset.type||'none';
 const previousHidesBug=suppressBug.includes(previousType)||(previousType==='coach'&&layer.dataset.coachLayout==='ribbon');
-const sameLineup=['offense','defense'].includes(c.type)&&previousType===c.type&&layer.dataset.team===c.team&&!!layer.firstElementChild;
+const sameLineup=canUpdateLineupInPlace248(layer,c,previousType);
 if(layer.dataset.html!==graphic||animate){
  // A queued card has not reached air, so clearing it must not clone a visible OUT.
  const waitingForHandoff=!!layer._handoffMotion232&&layer._handoffMotion232.playState!=='finished';
@@ -184,9 +192,11 @@ if(layer.dataset.html!==graphic||animate){
   animateLineupUpdate(layer,oldContent,c,changed);
  }else{
   if(animate&&!waitingForHandoff&&layer.children.length&&layer.dataset.motion!=='cut'){
-   const outgoing=layer.cloneNode(true);
+   // Keep split media in its existing DOM: cloning resets video and iframe state.
+   const outgoing=layer.dataset.type==='splitview'?layer:layer.cloneNode(true);
    if(!layer.querySelector('.timeout-alert234')&&hasUnfinishedGraphicMotion233(layer))retireInterruptedGraphic233(root,layer,outgoing);
-   else{const motion=selectedGraphicMotion(s,{type:layer.dataset.type,team:layer.dataset.team,transitionStyle:layer.dataset.transitionStyle,transition:layer.dataset.motion,outTransition:layer.dataset.outMotion});if((motion==='fade'&&!layer.querySelector('.timeout-alert234'))||layer.querySelector('.commercial-mini'))freezeGraphicFrame(layer,outgoing,false);outgoing.className='graphics-layer leaving';outgoing.dataset.motion=['pattern','teamwall','networkwall'].includes(motion)?'auto':motion;const customExit=layer.dataset.type==='transition'&&['pattern','teamwall','networkwall'].includes(motion),differentExit=customExit&&motion!==layer.dataset.renderedStyle;if(customExit&&!differentExit)outgoing.innerHTML=studioTransition(s,{team:layer.dataset.team||'away',transitionStyle:motion});if(differentExit)startTransitionCover233(root,layer,outgoing,studioTransition(s,{team:layer.dataset.team||'away',transitionStyle:motion}));else root.append(outgoing);if(motion!=='fade'&&outgoing.querySelector('.commercial-mini')){const mini=outgoing.querySelector('.commercial-mini'),from=mini.style.transform;mini.style.removeProperty('transform');mini.style.setProperty('animation','none','important');mini.animate([{transform:from},{transform:'scale(1,.018)',offset:.75},{transform:'scale(.08,.012)'}],{duration:380,easing:'ease-in',fill:'both'});}if(!differentExit){const timeout=layer.querySelector('.timeout-alert234');if(timeout)timeoutExit237(timeout,outgoing.querySelector('.timeout-alert234'),motion);retireGraphic(outgoing);}}
+   else{const motion=selectedGraphicMotion(s,{type:layer.dataset.type,team:layer.dataset.team,transitionStyle:layer.dataset.transitionStyle,transition:layer.dataset.motion,outTransition:layer.dataset.outMotion});if((motion==='fade'&&!layer.querySelector('.timeout-alert234'))||layer.querySelector('.commercial-mini'))freezeGraphicFrame(layer,outgoing,false);outgoing.className='graphics-layer leaving';outgoing.dataset.motion=['pattern','teamwall','networkwall'].includes(motion)?'auto':motion;const customExit=layer.dataset.type==='transition'&&['pattern','teamwall','networkwall'].includes(motion),differentExit=customExit&&motion!==layer.dataset.renderedStyle;if(customExit&&!differentExit)outgoing.innerHTML=studioTransition(s,{team:layer.dataset.team||'away',transitionStyle:motion});if(differentExit)startTransitionCover233(root,layer,outgoing,studioTransition(s,{team:layer.dataset.team||'away',transitionStyle:motion}));else if(outgoing.parentElement!==root)root.append(outgoing);if(motion!=='fade'&&outgoing.querySelector('.commercial-mini')){const mini=outgoing.querySelector('.commercial-mini'),from=mini.style.transform;mini.style.removeProperty('transform');mini.style.setProperty('animation','none','important');mini.animate([{transform:from},{transform:'scale(1,.018)',offset:.75},{transform:'scale(.08,.012)'}],{duration:380,easing:'ease-in',fill:'both'});}if(!differentExit){const timeout=layer.querySelector('.timeout-alert234');if(timeout)timeoutExit237(timeout,outgoing.querySelector('.timeout-alert234'),motion);retireGraphic(outgoing);}}
+   if(outgoing===layer){layer=document.createElement('div');layer.className='graphics-layer';root.append(layer);}
   }
   if(!animate&&previousType===c.type&&layer.firstElementChild&&graphic){const template=document.createElement('template');template.innerHTML=graphic;morph(layer.firstElementChild,template.content.firstElementChild);}else{if(animate){layer.className='graphics-layer';void layer.offsetWidth;}layer.className=`graphics-layer ${animate?'animate-in':''}`;layer.innerHTML=graphic;}
  }
@@ -307,7 +317,7 @@ function retireInterruptedGraphic233(root,source,outgoing){
  // Freeze descendant poses, then animate only the captured layer opacity. A
  // normal declaration lets Web Animations control it without a CSS OUT replay.
  const opacity=outgoing.style.getPropertyValue('opacity');outgoing.style.setProperty('opacity',opacity);
- root.append(outgoing);
+ if(outgoing.parentElement!==root)root.append(outgoing);
  const fade=outgoing.animate([{opacity},{opacity:0}],{duration:120,easing:'ease-out',fill:'forwards'});
  fade.onfinish=()=>outgoing.remove();
 }
@@ -383,13 +393,14 @@ function animateScorebugOut(bug,motion){
   cover.style.cssText='position:absolute;left:0;top:-15%;width:100%;height:135%;z-index:30;pointer-events:none';
   cover.src=scorebugExitFrames211[0].src;surface.append(cover);
   // High-resolution individual viewports avoid magnifying a tiny decoded SVG surface.
-  const started=performance.now();let previous=-1;
-  const drawFrame=now=>{if(!cover.isConnected||!bug.classList.contains('bug-exit'))return;const frame=Math.min(50,Math.floor((now-started)/1667*50));if(frame!==previous){cover.src=scorebugExitFrames211[frame].src;previous=frame;}if(frame<50)requestAnimationFrame(drawFrame);};requestAnimationFrame(drawFrame);
+  const started=performance.now(),lastFrame=scorebugExitFrames211.length-1;let previous=-1;
+  // RAF uses the frame-start timestamp, which can precede a mid-frame TAKE.
+  const drawFrame=now=>{if(!cover.isConnected||!bug.classList.contains('bug-exit'))return;const elapsed=Math.max(0,now-started),frame=Math.min(lastFrame,Math.floor(elapsed/1667*lastFrame));if(frame!==previous){cover.src=scorebugExitFrames211[frame].src;previous=frame;}if(frame<lastFrame)requestAnimationFrame(drawFrame);};requestAnimationFrame(drawFrame);
   // The electrical cover replaces the score first; the reference then clears its own silhouette.
   for(const part of surface.querySelectorAll('.bug-metal,.bug-top-rail-reveal'))part.animate([{opacity:1,offset:0},{opacity:1,offset:.16},{opacity:0,offset:.32},{opacity:0,offset:1}],{duration:1667,fill:'both'});
   bug._exitMotion=surface.animate([{transform:currentTransform,opacity:1},{transform:currentTransform,opacity:1}],{duration:1667,fill:'both'});
  }
- bug._exitMotion.onfinish=()=>{if(bug.classList.contains('bug-exit'))bug.remove();};
+ const exit=bug._exitMotion;exit.onfinish=()=>{if(bug._exitMotion===exit&&bug.classList.contains('bug-exit'))bug.remove();};
 }
 function bugExitDuration(bug){return bug?.dataset.motion==='fade'||matchMedia('(prefers-reduced-motion: reduce)').matches?180:1690;}
 function finishBugEntrance(bug){

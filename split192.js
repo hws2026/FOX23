@@ -18,7 +18,7 @@ export function preserveSplitSource(node,next,name){return name==='src'&&node.no
 const sources=new Set(),bindings=new WeakMap();
 const sourceKey=video=>JSON.stringify([video.dataset.mode,video.dataset.camera,video.dataset.file,video.dataset.url,video.dataset.capture]);
 function clearMedia(entry){
- entry.captureObserver?.disconnect();entry.captureObserver=null;entry.releaseCapture?.();entry.releaseCapture=null;
+ entry.mediaObserver?.disconnect();entry.mediaObserver=null;entry.releaseCapture?.();entry.releaseCapture=null;
  entry.stream?.getTracks().forEach(track=>track.stop());entry.stream=null;
  if(entry.url)URL.revokeObjectURL(entry.url);entry.url=null;
  if(bindings.get(entry.video)===entry){entry.video.onerror=null;entry.video.pause();entry.video.srcObject=null;entry.video.removeAttribute('src');}
@@ -27,16 +27,18 @@ function release(entry){
  if(entry.released)return;entry.released=true;clearMedia(entry);sources.delete(entry);
  if(bindings.get(entry.video)===entry){bindings.delete(entry.video);delete entry.video.dataset.bound;}
 }
-const current=entry=>!entry.released&&bindings.get(entry.video)===entry&&entry.video.isConnected&&(entry.video.dataset.mode==='capture'||!entry.video.closest('.leaving'))&&sourceKey(entry.video)===entry.key;
+const current=entry=>!entry.released&&bindings.get(entry.video)===entry&&entry.video.isConnected&&sourceKey(entry.video)===entry.key;
 export function syncSplitMedia(root){
  for(const entry of sources)if(!current(entry))release(entry);
- for(const video of root.querySelectorAll('.graphics-layer:not(.leaving) video[data-split-slot], .graphics-layer video[data-split-slot][data-mode="capture"]')){
+ for(const video of root.querySelectorAll('.graphics-layer video[data-split-slot]')){
   const key=sourceKey(video),existing=bindings.get(video);
   if(existing?.key===key){video.dataset.bound='true';existing.releaseCapture?.refresh?.();continue;}
   if(existing)release(existing);
   if(!['camera','video','video_url','capture'].includes(video.dataset.mode))continue;
   const entry={video,key};bindings.set(video,entry);sources.add(entry);video.dataset.bound='true';delete video.dataset.error;
-  if(video.dataset.mode==='capture'){entry.releaseCapture=bindSplitCapture(video,video.dataset.capture);if(globalThis.MutationObserver){entry.captureObserver=new MutationObserver(()=>{if(!current(entry))release(entry);});entry.captureObserver.observe(video.ownerDocument.body,{childList:true,subtree:true});}continue;}
+  // Retained OUT layers keep their live media until their final DOM removal.
+  if(globalThis.MutationObserver){entry.mediaObserver=new MutationObserver(()=>{if(!current(entry))release(entry);});entry.mediaObserver.observe(video.ownerDocument.body,{childList:true,subtree:true});}
+  if(video.dataset.mode==='capture'){entry.releaseCapture=bindSplitCapture(video,video.dataset.capture);continue;}
   (async()=>{try{
    if(video.dataset.mode==='camera'){
     const stream=await navigator.mediaDevices.getUserMedia({video:video.dataset.camera?{deviceId:{exact:video.dataset.camera}}:true,audio:false});

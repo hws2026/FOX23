@@ -1,6 +1,6 @@
 import {nflBroadcastLogo226} from './nfl-logos226.js';
 import {mlbBroadcastLogo236} from './mlb-logos236.js';
-import {scorebug,animateScorebugOut,finishBugEntrance,morph} from './feed-scorebug225.js';
+import {scorebug,animateScorebugOut,finishBugEntrance,morph} from './feed-scorebug225.js?v=update248';
 import {feedUpdateSnapshot,feedUpdateTargets,runFeedLightUpdate,beginFeedLights,feedLightCSS} from './feed-light231.js?v=update240';
 export function feedGame(games,cfg,frame){
  if(cfg.feedBugGameId)return games.find(g=>g.id===cfg.feedBugGameId)||null;

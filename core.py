@@ -283,6 +283,12 @@ STATE=default_state()
 if STATE_FILE.exists():
     try:
         saved=json.loads(STATE_FILE.read_text())
+        if not isinstance(saved,dict) or not (set(STATE)-{'assetLibrary'}).issubset(saved):
+            raise ValueError('The saved show is incomplete.')
+        if not all(isinstance(saved.get(key),dict) for key in ['teams','lineups','game','branding','program','preview']):
+            raise ValueError('The saved show has invalid sections.')
+        for side in ['away','home']:
+            if not isinstance(saved['teams'].get(side),dict) or not isinstance(saved['lineups'].get(side),dict):raise ValueError('The saved show is missing a team or lineup.')
         if (set(STATE)-{'assetLibrary'}).issubset(saved):
             STATE=saved
             defaults=default_state()
@@ -301,11 +307,11 @@ if STATE_FILE.exists():
             STATE['revision'] += 1
             for k in ['clock','playClock']:
                 c=STATE['game'][k];c.update(remaining=remaining(c),running=False,anchor=time.time())
-    except (ValueError,KeyError,TypeError): pass
+    except (ValueError,KeyError,TypeError,AttributeError) as error:
+        raise ValueError('The saved show could not be loaded. Its saved data has not been changed. Keep a copy of the saved show before restoring a valid backup. '+str(error)) from error
 
 for side in ['away','home']:
     team=STATE['teams'][side]
-    LIBRARY.fill_photos(team)
     team.setdefault('staff',[{'id':side+'-head-coach','name':team['coach'],'role':'HEAD COACH','detail':''}] if team.get('coach') else [])
     STATE['lineups'][side].setdefault('specialTeams',{key:next((p['id'] for p in team['roster'] if p['position']==pos),'') if pos else '' for key,pos in [('kicker','K'),('punter','P'),('holder',None),('longSnapper',None),('kickReturner',None),('puntReturner',None)]})
 
@@ -328,6 +334,22 @@ def reconcile_catalog247():
         STATE['lineups'][side]=lineup
 
 reconcile_catalog247()
+for team in STATE['teams'].values():LIBRARY.fill_photos(team)
+
+def clear_removed_people248(side,ids):
+    """Keep exported cues usable when a roster member is removed or replaced."""
+    program=STATE['program']
+    cues=[STATE.get('preview',{}),program.get('graphic',{}),program.get('qbStats',{})]
+    cues+=list(program.get('cueLibrary',{}).values())
+    cues+=[row.get('cue',{}) for row in program.get('playlist',[])]
+    cues+=[row.get('cue',{}) for row in program.get('transitionPresets',{}).values()]
+    for cue in cues:
+        if not isinstance(cue,dict) or cue.get('team','away')!=side:continue
+        for field in ['playerId','kickerId','sidePlayerId','newsPlayerId','newsSecondPlayerId']:
+            if cue.get(field) and cue[field] not in ids:cue[field]=''
+        if cue.get('kickerId') and not any(p['id']==cue['kickerId'] and p.get('position')=='K' for p in STATE['teams'][side]['roster']):cue['kickerId']=''
+
+for side,team in STATE['teams'].items():clear_removed_people248(side,{p['id'] for p in team['roster']})
 
 # Keep each graphic's fields, and each team's person/stats, independently.
 STATE['program'].setdefault('cueLibrary',{})
@@ -514,6 +536,7 @@ def _update(action,p):
         if STATE['program']['graphic'].get('team')==side and STATE['program']['graphic']['type'] in TEAM_CUES:
             STATE['program']['graphic']={'type':'none'};STATE['program']['takeId']+=1
         if STATE['program'].get('qbStats',{}).get('team')==side:STATE['program']['qbStats']={'visible':False,'team':side}
+        clear_removed_people248(side,{p['id'] for p in STATE['teams'][side]['roster']})
     elif action=='library_starters':
         key=STATE.get('teamSelections',{}).get(side)
         if not key:raise ValueError('Choose a saved team before loading its published starters.')
@@ -667,6 +690,7 @@ def _update(action,p):
         if lu['quarterback'] not in ids: lu['quarterback']=''
         lu['specialTeams']={k:v if v in ids else '' for k,v in lu.get('specialTeams',{}).items()}
         STATE['teams'][side]['roster']=clean
+        clear_removed_people248(side,ids)
     elif action=='staff':
         rows=p.get('members',[])
         if not isinstance(rows,list) or len(rows)>50: raise ValueError('Use up to 50 staff members.')
@@ -1100,6 +1124,10 @@ def _update(action,p):
         if linked:STATE['teamSelections']=linked
         for key in ['scoreNotice','scoreNotices','timeoutNotice']:STATE['program'].pop(key,None)
         STATE['program'].update(bug=False,watermark=False,graphic={'type':'none'})
+        # The imported team is now the selected saved team. Persist its imported
+        # identity, roster and manual lineup so reselecting it cannot discard them.
+        for side,key in linked.items():
+            team=LIBRARY.get(key);team.update(copy.deepcopy(STATE['teams'][side]));team['lineup']=copy.deepcopy(STATE['lineups'][side]);LIBRARY.put(team)
     else: raise ValueError('Unknown action.')
 
 

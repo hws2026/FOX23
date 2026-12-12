@@ -1,4 +1,4 @@
-import {groupedPlayerOptions} from './player-options228.js?v=update247';
+import {groupedPlayerOptions} from './player-options228.js?v=update248';
 import {nflLogoAssignments226} from './nfl-logos226.js';
 import {mlbLogoAssignments236} from './mlb-logos236.js';
 

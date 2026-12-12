@@ -1,0 +1,77 @@
+{
+  "build": 248,
+  "dateLocal": "2026-12-11",
+  "scope": "Local package and graphic entrance/exit behavior. No hosted deployment.",
+  "regression": {
+    "nodeTestEntries": 113,
+    "nodePassed": 113,
+    "python248Tests": 28,
+    "pythonPassed": 28,
+    "arMathChecks": "passed",
+    "sourcePreflightFiles": 3704,
+    "diffWhitespace": "passed",
+    "note": "Some Node entries wrap Python checks; counts are not added as unique tests."
+  },
+  "browser": {
+    "defaultMotion": {
+      "cases": 434,
+      "assertions": 14672,
+      "failedAssertions": 0,
+      "failedCases": 0,
+      "uncaughtErrors": 0,
+      "complete": true
+    },
+    "fadeMotion": {
+      "cases": 434,
+      "assertions": 14672,
+      "failedAssertions": 0,
+      "failedCases": 0,
+      "uncaughtErrors": 0,
+      "complete": true
+    },
+    "scorebugHandoff": {
+      "cases": 49,
+      "assertions": 1819,
+      "failedAssertions": 0,
+      "failedCases": 0,
+      "uncaughtErrors": 0,
+      "complete": true
+    },
+    "syntheticMedia": {
+      "cases": 8,
+      "passed": 8,
+      "realHardwareRequests": 0,
+      "modes": [
+        "camera shim",
+        "local recorded video",
+        "captured stream",
+        "local iframe"
+      ],
+      "phases": [
+        "normal OUT",
+        "OUT during IN"
+      ],
+      "checks": [
+        "original media node retained",
+        "playback/counter advances",
+        "no extra camera request",
+        "retirement and resource cleanup"
+      ]
+    },
+    "controller": {
+      "origin": "http://127.0.0.1:5505",
+      "connected": true,
+      "scorebugTakeOut": "passed",
+      "immediateQuarterbackTakeOut": "remained off air",
+      "completeQuarterbackEntry": "visible on program"
+    },
+    "totalAssertions": 31163
+  },
+  "coverageLimits": [
+    "No new pixel-perfect certification against reference videos",
+    "Physical OBS delivery and real device/capture permissions not exercised",
+    "Remote embedded-site restrictions and other-machine codecs need their connected environment",
+    "Timing matrix is broad but not exhaustive"
+  ],
+  "browserLogNote": "A retained inspection log included an unattributed MutationObserver observe error without a source URL. It was not reproduced by the isolated transition runs or associated with a tested TAKE/OUT. Its origin remains unconfirmed."
+}

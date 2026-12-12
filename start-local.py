@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Serve an extracted WLD package on this computer; never modify show data."""
 import argparse
+import errno
 import functools
 import json
 import re
@@ -32,11 +33,29 @@ def within_root(root, path):
         return False
 
 
+def package_case(root, name, directories):
+    """Return the actual spelling, even on case-insensitive Mac filesystems."""
+    cursor, actual = root, []
+    for part in Path(name).parts:
+        if cursor not in directories:
+            try:
+                directories[cursor] = {entry.name for entry in cursor.iterdir()}
+            except OSError:
+                return None
+        entries = directories[cursor]
+        match = part if part in entries else next((entry for entry in entries if entry.casefold() == part.casefold()), None)
+        if match is None:
+            return None
+        actual.append(match)
+        cursor /= match
+    return '/'.join(actual)
+
+
 def preflight(root):
     """Check startup modules, their static dependencies, and bundled logo/photo paths."""
     root = Path(root).resolve()
     todo = list(REQUIRED)
-    checked, errors = set(), []
+    checked, errors, directories = set(), [], {}
     while todo:
         name = todo.pop()
         if name in checked:
@@ -44,6 +63,10 @@ def preflight(root):
         checked.add(name)
         path = root / name
         try:
+            actual = package_case(root, name, directories)
+            if actual is not None and actual != name:
+                errors.append('Filename case mismatch: ' + name + ' (use ' + actual + ')')
+                continue
             if not within_root(root, path) or not path.is_file():
                 errors.append('Missing package file: ' + name)
                 continue
@@ -57,6 +80,9 @@ def preflight(root):
             continue
         try:
             source = path.read_text(encoding='utf-8')
+            # Every startup JSON file must parse, including the migration
+            # baseline. Existence alone cannot catch a truncated extraction.
+            data = json.loads(source) if path.suffix == '.json' else None
             links = []
             if path.suffix == '.js':
                 links = IMPORTS.findall(source)
@@ -65,7 +91,7 @@ def preflight(root):
             elif path.suffix == '.css':
                 links = CSS_URLS.findall(source)
             elif name == 'nfl-2026.json':
-                catalog = json.loads(source)
+                catalog = data
                 def assets(value):
                     if isinstance(value, dict):
                         for item in value.values():
@@ -77,11 +103,11 @@ def preflight(root):
                         todo.append(value)
                 assets(catalog)
             elif name.endswith('/assignments.json'):
-                assignments = json.loads(source)
+                assignments = data
                 todo.extend('broadcast-logos226/teams/' + item['file'] for item in assignments['teams'])
                 todo.extend('broadcast-logos226/' + item['file'] for item in assignments.get('marks', []))
             elif name.endswith('/mlb-assignments.json'):
-                assignments = json.loads(source)
+                assignments = data
                 todo.extend('broadcast-logos236/mlb/' + item['file'] for item in assignments['teams'])
             for link in links:
                 parsed = urlsplit(link)
@@ -96,7 +122,7 @@ def preflight(root):
                     todo.append(target.resolve().relative_to(root).as_posix())
                 else:
                     errors.append('Package reference leaves this folder: ' + name)
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError) as error:
             errors.append('Cannot read package file ' + name + ': ' + str(error))
     return sorted(set(errors)), len(checked)
 
@@ -184,10 +210,16 @@ def main(argv=None):
         server = make_server(root, args.port)
     except OSError as error:
         print('Cannot start http://127.0.0.1:' + str(args.port) + '/: ' + str(error), file=sys.stderr)
-        print('If a local show server is already running, use its window. Otherwise close the app using this port and retry. This launcher will not stop another process or silently change your show address.', file=sys.stderr)
+        print('Package folder: ' + str(root), file=sys.stderr)
+        if error.errno == errno.EADDRINUSE or getattr(error, 'winerror', None) == 10048:
+            print('Port ' + str(args.port) + ' is already in use. An earlier local-show server may still be serving a different folder. Stop that server with Ctrl+C in its terminal, then run this launcher again. This launcher will not stop another process or silently change your show address.', file=sys.stderr)
+        elif error.errno in (errno.EACCES, errno.EPERM):
+            print('The operating system blocked the local server. Run this launcher from a normal Terminal or Command Prompt and check permissions for Python. Your saved show has not been changed.', file=sys.stderr)
+        else:
+            print('The operating system could not open the local server. Check the error above and retry. Your saved show has not been changed.', file=sys.stderr)
         return 1
     url = 'http://127.0.0.1:' + str(args.port) + '/index.html'
-    print('Local show: ' + url + '\nKeep this window open. Press Ctrl+C here to stop the server.\nFirst startup needs internet for the browser engine; live feeds also need internet.', flush=True)
+    print('Package folder: ' + str(root) + '\nLocal show: ' + url + '\nKeep this window open. Press Ctrl+C here to stop the server.\nFirst startup needs internet for the browser engine; live feeds also need internet.', flush=True)
     if args.port != DEFAULT_PORT:
         print('Different ports have separate browser saves. Export/import your show to move between addresses.', flush=True)
     if not args.no_browser:

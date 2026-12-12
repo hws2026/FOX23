@@ -28,13 +28,14 @@ function animateScorebugOut(bug,motion){
   cover.style.cssText='position:absolute;left:0;top:-15%;width:100%;height:135%;z-index:30;pointer-events:none';
   cover.src=scorebugExitFrames211[0].src;surface.append(cover);
   // High-resolution individual viewports avoid magnifying a tiny decoded SVG surface.
-  const started=performance.now();let previous=-1;
-  const drawFrame=now=>{if(!cover.isConnected||!bug.classList.contains('bug-exit'))return;const frame=Math.min(50,Math.floor((now-started)/1667*50));if(frame!==previous){cover.src=scorebugExitFrames211[frame].src;previous=frame;}if(frame<50)requestAnimationFrame(drawFrame);};requestAnimationFrame(drawFrame);
+  const started=performance.now(),lastFrame=scorebugExitFrames211.length-1;let previous=-1;
+  // RAF uses the frame-start timestamp, which can precede a mid-frame TAKE.
+  const drawFrame=now=>{if(!cover.isConnected||!bug.classList.contains('bug-exit'))return;const elapsed=Math.max(0,now-started),frame=Math.min(lastFrame,Math.floor(elapsed/1667*lastFrame));if(frame!==previous){cover.src=scorebugExitFrames211[frame].src;previous=frame;}if(frame<lastFrame)requestAnimationFrame(drawFrame);};requestAnimationFrame(drawFrame);
   // The electrical cover replaces the score first; the reference then clears its own silhouette.
   for(const part of surface.querySelectorAll('.bug-metal,.bug-top-rail-reveal'))part.animate([{opacity:1,offset:0},{opacity:1,offset:.16},{opacity:0,offset:.32},{opacity:0,offset:1}],{duration:1667,fill:'both'});
   bug._exitMotion=surface.animate([{transform:currentTransform,opacity:1},{transform:currentTransform,opacity:1}],{duration:1667,fill:'both'});
  }
- bug._exitMotion.onfinish=()=>{if(bug.classList.contains('bug-exit'))bug.remove();};
+ const exit=bug._exitMotion;exit.onfinish=()=>{if(bug._exitMotion===exit&&bug.classList.contains('bug-exit'))bug.remove();};
 }
 function bugExitDuration(bug){return bug?.dataset.motion==='fade'||matchMedia('(prefers-reduced-motion: reduce)').matches?180:1690;}
 function finishBugEntrance(bug){

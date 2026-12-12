@@ -1,8 +1,9 @@
 WLD SPORTS - LOCAL SHOW ON ANOTHER COMPUTER
 
-1. Download and fully extract the COMPLETE LOCAL package. Keep all files and
-   folders together. An UPDATE ZIP must be merged into an existing complete
-   installation; it will not work by itself on a new computer.
+1. Download and fully extract a package labeled COMPLETE LOCAL. Keep all files
+   and folders together. A download explicitly labeled PATCH-ONLY must instead
+   be merged into an existing complete installation. The word UPDATE in a
+   filename does not mean it is patch-only; follow that package's read-me.
 2. Install Python 3 from https://www.python.org/downloads/ if it is not already
    installed. This launcher uses Python's built-in web server; no pip packages,
    npm, VS Code, or Live Server extension are required.
@@ -42,9 +43,11 @@ share the local controller's saved show.
 TROUBLESHOOTING
 - Missing package files: re-extract the COMPLETE LOCAL package, not just an
   update. Keep the assets, cloud, and broadcast-logos folders.
-- Port 5502 already in use: use the local show server already running, or close
-  the program using the port and run this launcher again. The launcher will
-  not stop another process or choose a different port automatically.
+- Port 5502 already in use: a server from an older package folder may still be
+  running. Stop the previous local-show server with Ctrl+C in its terminal,
+  then run the launcher in the new folder. The launcher prints its package
+  folder so you can confirm which copy is being served. It will not stop
+  another process or choose a different port automatically.
 - Engine download/startup error: check your connection and whether the browser
   can reach cdn.jsdelivr.net, then use Reload controller. Do not clear browser
   storage or reset your show to fix a network problem.

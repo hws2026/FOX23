@@ -1,0 +1,82 @@
+FOX23 UPDATE 248 — LOCAL PACKAGE / ENTRANCE AND EXIT AUDIT
+Date: December 11, 2026 (America/New_York)
+Scope: local package error investigation and repairs. This build has not been published to GitHub Pages.
+
+CONFIRMED AND FIXED
+
+1. Scorebug exit crash (main and feed versions)
+   The first requestAnimationFrame timestamp can precede the performance.now()
+   sample taken while starting an exit. A negative frame index then attempted
+   to read .src from an undefined frame. Elapsed time now clamps at zero and
+   frame indices use the actual available frame count. Exit completion also
+   checks animation identity so an obsolete callback cannot remove a newer exit.
+
+2. TAKE / OUT preparation races
+   TAKE previously captured cancellation state after asynchronous cue/image
+   preparation. OUT could finish first, then the old TAKE put the graphic back
+   on air. Preparation, queued actions, and completion timers now honor the
+   latest intent. A superseded OUT cannot hide a newer TAKE. Replacement lineup
+   playback resolves its first expected take ID when its queued action executes.
+
+3. Lineup rail flash
+   A repeated TAKE during the scorebug handoff or initial lineup entrance could
+   take the in-place update path and expose the completed ribbon immediately.
+   In-place title/player changes now require a settled entrance and handoff.
+
+4. Split-view exit continuity
+   Cloning an outgoing graphic lost live video streams/playback and reloaded
+   iframes. The original split layer now stays mounted through its exit. Media
+   bindings remain active until that layer is removed, then release resources.
+
+5. Saved-show integrity
+   Imported linked-team edits now survive reselection. Invalid removed-player
+   references are cleared from cues/playlists. Explicitly removed player photos
+   survive startup migration. Invalid saved shows stop with an error instead of
+   silently falling back to demo data and risking an overwrite.
+
+6. Local distribution/startup
+   Preflight catches wrong-case filenames and malformed package JSON. Port and
+   operating-system permission failures have distinct diagnostics. An occupied
+   port explains that another folder may still be served. Complete-package and
+   patch-only instructions are distinguished. Packaging records an exact Git
+   snapshot, verifies every ZIP member/hash/CRC, and preserves Mac launcher mode.
+
+VALIDATION
+
+- Reproduced the scorebug .src exception in the actual browser before its fix.
+- Isolated control-panel session: connected, scorebug TAKE/OUT cleared fully;
+  immediate QB TAKE/OUT stayed off air; a complete QB entry rendered correctly.
+- Eight real-browser synthetic media checks passed: camera shim, locally recorded
+  video, shared capture stream, and local iframe, each with settled and interrupted
+  OUT. Original nodes survived, playback/counters advanced, no extra camera call
+  occurred, and retired resources were released. No hardware permission requested.
+- Static graphic inventory: 434 variants, 49 displayed types; 868 markup builds
+  including content updates, with no detected throws, invalid text, unexpected
+  empty markup, or missing generated local image paths.
+- Delivered 247 package: all 4,121 manifest entries and ZIP CRC verified; all
+  3,867 image/vector files decoded. No missing runtime package assets found.
+- The final browser assertion counts and regression results are recorded in
+  AUDIT-248-RESULTS.json. Early smoke-sweep phase counts are not assertions.
+
+REPEATABLE REVIEW TOOLS
+
+After starting this folder, open graphics-frames234.html for frame sampling.
+"Audit all transitions" runs the selected inventory through the production
+renderer; "Scorebug underneath" adds the scorebug-to-graphic handoff and return.
+The report distinguishes phases exercised, recorded assertions, failures, and
+intentional one-shot visibility exemptions. Download the report before reloading.
+media-audit248.html runs the eight isolated synthetic media checks.
+
+LIMITS
+
+This is a runtime/lifecycle and package audit, not a new certification that every
+frame exactly matches the reference videos. Existing reference-based artwork and
+CSS designs were retained. Automated visibility checks are structural, not pixel
+comparisons. Physical OBS delivery, real camera/window permissions, remote embeds,
+other-machine codecs, and every possible timing combination need their actual
+connected environment. The isolated media tests do not replace those checks.
+
+Roster/depth-chart/portrait assets from 247 are included. This audit did not refresh
+season statistics or add a daily roster updater. First startup still needs internet
+for the browser runtime; online feeds also need internet. Browser-saved shows remain
+at the same origin/profile and are not stored in this release folder.

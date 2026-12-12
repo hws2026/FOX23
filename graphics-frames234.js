@@ -1,4 +1,4 @@
-import {renderGraphics,updateClocks,graphicNames} from './graphics.js?v=update246';
+import {renderGraphics,updateClocks,graphicNames} from './graphics.js?v=update248';
 import {caseState233,updateFixture233} from './graphics-audit233-model.js?v=update240';
 import {freezeFrame234,animationList234} from './graphics-freeze234.js?v=update246';
 import {buildScorePlan} from './scores-sequence224.js?v=update240';
@@ -143,7 +143,7 @@ function state(entry,opts){
  const s=caseState233(data,entry,{...opts,logos:opts.teamMarks==='images',motion:'auto'});
  // These selected subjects include the scorebug their attached panels require.
  if((entry.cue.type==='scorebug'||['qbstats','playerdock'].includes(entry.cue.type))&&!s.program.emptyShow)s.program.bug=true;
- for(const cue of [s.preview,s.program.graphic]){cue.transition=opts.motion;cue.outTransition=opts.outMotion==='same'?opts.motion:opts.outMotion;}
+ for(const cue of [s.preview,s.program.graphic,...[s.program.qbStats,s.program.countdown].filter(c=>c?.visible)]){cue.transition=opts.motion;cue.outTransition=opts.outMotion==='same'?opts.motion:opts.outMotion;}
  if(opts.teamMarks==='text')for(const team of Object.values(s.teams)){team.logo='';team.heroLogo='';}
  if(opts.brandingMarks==='images'&&!s.program.emptyShow)Object.assign(s.branding,{networkLogo:'./assets/wld-system-logo217.png',secondaryLogo:'./assets/wld-system-shield217.png',introLogo:'./assets/wld-system-shield217.png',sponsorName:'WLD SPORTS',sponsorLogo:'./assets/wld-system-logo217.png'});
  const feed=feedFixture(s,entry,opts);return {s,feed};
@@ -271,3 +271,14 @@ for(const id of ['phase','motion','outMotion','surface','bottom','feed','bug','v
 for(const status of ['pass','fail'])$(status).onclick=()=>{if(!records.length||$(status).disabled)return;findings.push({at:new Date().toISOString(),status,note:$('note').value,frames:structuredClone(records)});$('coverage').textContent=`${findings.length} reviewed frame sets recorded · export before reloading`;$('note').value='';};
 $('export').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({build:'graphics-reference246',availableTypes:new Set(data.cases.map(entry=>entry.type)).size,availableCases:data.cases.length,findings},null,2)],{type:'application/json'}));a.href=url;a.download='graphics-frame-findings246.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 list();const p=new URLSearchParams(location.search);for(const key of controls)if(p.has(key))$(key).value=p.get(key);for(const key of ['bottom','feed','bug'])if(p.has(key))$(key).checked=p.get(key)==='true';if(p.has('scope'))list();if(p.has('case')){$('case').value=p.get('case');page=Math.max(0,Math.floor(cases.findIndex(c=>c.id===p.get('case'))/6));}await draw();
+
+// Run all selected inventory cases through real IN/OUT and interruption lifecycles.
+$('auditMotion248').onclick=async()=>{
+ ++run;for(const job of jobs)for(const animation of animationList234(job.stage))animation.cancel();jobs=[];records=[];
+ const buttons=[...document.querySelectorAll('nav button,nav input,nav select')];buttons.forEach(el=>el.disabled=true);$('pass').disabled=true;$('fail').disabled=true;
+ try{const {auditMotion248}=await import('./motion-audit248.js?v=update248');const opts=flags(),result=await auditMotion248({entries:[...cases],mode:opts.motion,startWithBug:opts.mainBug,container:$('grid'),makeState:(entry,motion)=>state(entry,{...opts,motion,surface:'live'}).s,onProgress:text=>$('status').textContent='Transition audit · '+text});
+ $('report').textContent=JSON.stringify(result,null,2);$('report').parentElement.open=true;
+ $('downloadMotion248').disabled=false;$('downloadMotion248').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='graphics-transition-audit248-'+result.mode+(result.startWithBug?'-handoff':'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};const failures=result.results.filter(r=>r.errors.length||r.residue.length).length;
+ $('status').textContent=`Transition audit complete · ${result.cases} cases · ${result.checks} lifecycle checks · ${failures} failed cases · ${result.uncaught.length} uncaught errors · visual review separate`;
+ }catch(error){showError(error);}finally{buttons.forEach(el=>el.disabled=false);}
+};

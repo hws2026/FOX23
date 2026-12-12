@@ -1,5 +1,5 @@
-import{base}from'./bridge.js?v=update247';
-import{deckControl}from'./panel.js?v=update247';
+import{base}from'./bridge.js?v=update248';
+import{deckControl}from'./panel.js?v=update248';
 // Mixed cache-key imports must share one button, socket and command history.
 const connectorKey=Symbol.for('gridiron.nfl-deck-connector:'+base.pathname);
 const connector=globalThis[connectorKey]||(globalThis[connectorKey]=createConnector());
