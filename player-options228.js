@@ -66,6 +66,7 @@ export function groupedPlayerOptions(roster = [], selected = '', { placeholder =
   return empty + groupPlayersByPosition(roster).map(group => `<optgroup label="${escapeHTML(group.label)}">${group.players.map(player => {
     const number = String(player.number ?? '').trim().replace(/^#\s*/, '');
     const label = [number, String(player.name ?? '').trim()].filter(Boolean).join(' ');
-    return option(player.id, label);
+    const status = String(player.status || '').trim();
+    return option(player.id, label + (status && !/^active$/i.test(status) ? ' · ' + status : ''));
   }).join('')}</optgroup>`).join('');
 }

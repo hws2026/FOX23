@@ -1,6 +1,6 @@
-import {renderGraphics,updateClocks,graphicNames} from './graphics.js?v=update240';
+import {renderGraphics,updateClocks,graphicNames} from './graphics.js?v=update246';
 import {caseState233,updateFixture233} from './graphics-audit233-model.js?v=update240';
-import {freezeFrame234,animationList234} from './graphics-freeze234.js?v=update240';
+import {freezeFrame234,animationList234} from './graphics-freeze234.js?v=update246';
 import {buildScorePlan} from './scores-sequence224.js?v=update240';
 import {gameDetails,readingTime} from './scores-timing209.js?v=update240';
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -50,6 +50,63 @@ for(const entry of data.cases.filter(c=>c.type==='event'&&c.cue.event==='TIMEOUT
 for(const remaining of [0,1,2,3])data.cases.push({...structuredClone(timeoutBase234),id:'event:TIMEOUT-home-remaining-'+remaining,variant:'TIMEOUT-home-remaining-'+remaining,cue:{...structuredClone(timeoutBase234.cue),team:'home',timeoutNumber:0},statePatch:{game:{timeouts:{away:3,home:remaining}}}});
 // These are isolated overlay fixtures, not new on-air graphic types.
 for(const surface of ['bottom-feed','feed-scorebug'])for(const [variant,feed]of Object.entries({default:{slot:'game'},'opening-deck':{slot:'deck'},'next-league':{slot:'next'},'away-player':{slot:'away'},'home-player':{slot:'home'},'final-away':{slot:'away',state:'final-away'},'final-home':{slot:'home',state:'final-home'},'final-tie':{slot:'game',state:'tie'},'baseball':{slot:'game',league:'MLB'},'doubleheader-game-2':{slot:'doubleheader',league:'MLB'},'ufl':{slot:'game',league:'UFL'},'scheduled':{slot:'game',state:'scheduled'},'stale':{slot:'game',state:'stale'}}))data.cases.push({id:surface+':'+variant,type:surface,variant,cue:{type:'none'},auditFeed:{surface,...feed}});
+// Campaign specimens are local, isolated examples. The QR points to example.org.
+const campaignQr246 = "data:image/png;base64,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";
+function addCampaignFixtures246(data){
+ const base=structuredClone(data.cases.find(entry=>entry.id==='breaking:default'));
+ const common={type:'inspirechange',campaignLayout:'ribbon',campaignAlign:'left',campaignKicker:'INSPIRE CHANGE',campaignHeadline:'IT TAKES ALL OF US',campaignMessage:'BUILDING STRONGER COMMUNITIES',campaignFooter:'EXAMPLE.ORG',campaignLogo:'',campaignImage:'',campaignImageMode:'qr',campaignImageSize:136,campaignScale:100,campaignPrimary:'#101820',campaignAccent:'#00bce4',campaignText:'#ffffff'};
+ const variants={
+  text:{},
+  qr:{campaignImage:campaignQr246},
+  artwork:{campaignImage:'./broadcast-logos226/teams/PHI.png',campaignImageMode:'art',campaignImageSize:140},
+  'logo-and-qr':{campaignLogo:'./broadcast-logos226/teams/DAL.png',campaignImage:campaignQr246,campaignImageSize:96},
+  'no-label':{campaignKicker:'',campaignAlign:'center',campaignHeadline:'COMMUNITY STARTS HERE',campaignMessage:'',campaignFooter:''},
+  'long-copy':{campaignAlign:'center',campaignHeadline:'BUILDING A BETTER FUTURE TOGETHER IN EVERY COMMUNITY',campaignMessage:'WORKING TOGETHER TO CREATE OPPORTUNITIES AND SUPPORT OUR NEIGHBORS THROUGHOUT THE SEASON',campaignFooter:'LEARN MORE AT EXAMPLE.ORG/COMMUNITY',campaignImage:campaignQr246,campaignImageSize:140,campaignPrimary:'#24144c',campaignAccent:'#ffcf22'}
+ };
+ const entries=[];
+ for(const layout of ['ribbon','compact'])for(const [variant,patch]of Object.entries(variants)){
+  const name=layout==='ribbon'&&variant==='text'?'default':layout+'-'+variant;
+  entries.push({...structuredClone(base),id:'inspirechange:'+name,type:'inspirechange',variant:name,cue:{...structuredClone(base.cue),...common,...patch,campaignLayout:layout,campaignScale:variant==='long-copy'?(layout==='ribbon'?70:130):100},auditFixtureNote:'Illustrative campaign layout; QR encodes https://example.org/. No saved-show or live media access.'});
+ }
+ data.cases.push(...entries);
+ return entries;
+}
+addCampaignFixtures246(data);
+// Packaged roster artwork is a headshot. Keep those cases distinct from the
+// broadcast's full-figure cutout and from the existing jersey fallback default.
+function addQuarterbackFixtures246(data){
+ const base=data.cases.find(entry=>entry.id==='quarterback:default');
+ const portraits={
+  away:{name:'Dak Prescott',number:'4',photo:'./assets/headshots/nfl-2577417.png'},
+  home:{name:'Jalen Hurts',number:'1',photo:'./assets/headshots/nfl-4040715.png'},
+  long:{name:'Anthony Richardson Sr.',number:'5',photo:'./assets/headshots/nfl-4429084.png'}
+ };
+ const variants=[
+  {variant:'portrait-away',team:'away'},
+  {variant:'portrait-home',team:'home'},
+  {variant:'portrait-season',team:'away',mode:'season'},
+  {variant:'portrait-long-name',team:'away',portrait:'long'},
+  {variant:'portrait-bottom-feed',team:'away',feed:true},
+  {variant:'portrait-season-bottom-feed',team:'home',mode:'season',feed:true}
+ ];
+ const entries=variants.map(({variant,team,portrait=team,mode='feature',feed=false})=>{
+  const roster=structuredClone(data.base.teams[team].roster),id=data.base.lineups[team].quarterback;
+  Object.assign(roster.find(player=>player.id===id),portraits[portrait],{stats:{YDS:'248',TD:'2','CMP/ATT':'19/27'}});
+  return {...structuredClone(base),id:'quarterback:'+variant,variant,cue:{...structuredClone(base.cue),team,playerId:id,qbIntroMode:mode,qbValue:'248',qbLabel:'PASSING YARDS',qbDetail:'ILLUSTRATIVE GAME STATS',qbSeasonLabel:'ILLUSTRATIVE SEASON STATS',qbSeasonComp:284,qbSeasonAtt:421,qbSeasonYards:3461,qbSeasonTD:26,qbSeasonINT:8},statePatch:{teams:{[team]:{roster}}},...(feed?{auditFeed:{surface:'bottom-feed',slot:'game',league:'NFL'}}:{}),auditFixtureNote:'Packaged player headshot; illustrative team assignment and statistics. Full-figure cutout not supplied in this package.'};
+ });
+ data.cases.push(...entries);
+ return entries;
+}
+addQuarterbackFixtures246(data);
+function updateFrameFixture246(state){
+ const next=updateFixture233(state);
+ if(next.preview.type==='inspirechange'){
+  Object.assign(next.preview,{campaignHeadline:'UPDATED COMMUNITY INITIATIVE',campaignMessage:'NEW OPPORTUNITIES THROUGHOUT THE REGION',campaignFooter:'EXAMPLE.ORG/GET-INVOLVED'});
+  if(next.program.graphic.type==='inspirechange')next.program.graphic=next.preview;
+ }
+ return next;
+}
+
 const names={...graphicNames,'bottom-feed':'Bottom scores strip','feed-scorebug':'Feed scorebug'};
 const title=c=>`${names[c.type]||c.type} · ${c.variant}`;
 const flags=()=>({...Object.fromEntries(controls.map(id=>[id,$(id).value])),bottom:$('bottom').checked,feed:$('feed').checked,mainBug:$('bug').checked});
@@ -153,9 +210,22 @@ function pinPhaseZero234(job,priorAnimations=null){
  for(const animation of animationList234(job.stage))if(!priorAnimations?.has(animation)){animation.currentTime=0;animation.pause();}
  job.timelineZero=true;
 }
+async function freezeRenderedFrame246(job,isCurrent){
+ // A timer can wake between display ticks while CSS currentTime still belongs
+ // to the previous frame. Sample the next rendered tick, retaining the real
+ // timers and delayed animation starts instead of seeking them all together.
+ if(job.target!==0){
+  job.renderFrameAt=await new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>{cancelAnimationFrame(frame);reject(Error('Frame sampling paused: keep this audit tab visible and try again.'));},1500);
+   const frame=requestAnimationFrame(time=>{clearTimeout(timeout);resolve(time);});
+  });
+ }
+ if(!isCurrent())return null;
+ return freezeFrame234(job.stage);
+}
 function diagnostics(job,capture){
  const elements=allElements(job.stage),images=elements.filter(el=>el.tagName==='IMG'&&el.getAttribute('src')&&!el.getAttribute('src').startsWith('data:,'));
- return {id:job.entry.id,fixtureNote:job.entry.auditFixtureNote||null,...job.opts,effectiveFeed:job.feed,entrancePreparation:job.entrancePreparation||null,requestedMs:job.target,elapsedMs:Math.round(capture.pausedAt-job.started),pauseWindowMs:Math.round(capture.pausedAt-capture.pauseStartedAt),copyTimeMs:Math.round(capture.finishedAt-capture.pausedAt),pendingImages:images.filter(x=>!x.complete).map(x=>x.getAttribute('src')),brokenImages:images.filter(x=>x.complete&&!x.naturalWidth).map(x=>x.getAttribute('src')),overflow:elements.filter(x=>x.matches('h1,h2,p,strong,small')&&x.clientWidth&&x.scrollWidth>x.clientWidth+3).map(x=>({text:x.textContent.slice(0,90),extra:x.scrollWidth-x.clientWidth,intentionalScroll:!!x.closest('.bs-detail-window228')})),animations:capture.animations};
+ return {id:job.entry.id,fixtureNote:job.entry.auditFixtureNote||null,...job.opts,effectiveFeed:job.feed,entrancePreparation:job.entrancePreparation||null,requestedMs:job.target,renderFrameMs:job.renderFrameAt==null?null:Math.round(job.renderFrameAt-job.started),elapsedMs:Math.round(capture.pausedAt-job.started),pauseWindowMs:Math.round(capture.pausedAt-capture.pauseStartedAt),copyTimeMs:Math.round(capture.finishedAt-capture.pausedAt),pendingImages:images.filter(x=>!x.complete).map(x=>x.getAttribute('src')),brokenImages:images.filter(x=>x.complete&&!x.naturalWidth).map(x=>x.getAttribute('src')),overflow:elements.filter(x=>x.matches('h1,h2,p,strong,small')&&x.clientWidth&&x.scrollWidth>x.clientWidth+3).map(x=>({text:x.textContent.slice(0,90),extra:x.scrollWidth-x.clientWidth,intentionalScroll:!!x.closest('.bs-detail-window228')})),animations:capture.animations};
 }
 async function draw(live=false){
  const token=++run,opts=flags();$('pass').disabled=true;$('fail').disabled=true;$('status').dataset.error=false;
@@ -169,7 +239,7 @@ async function draw(live=false){
  fit();const currentJobs=[...jobs];await warmAssets(currentJobs);if(token!==run)return;
  $('status').textContent=`Rendering ${strip?title(chosen):`batch ${page+1}/${Math.ceil(cases.length/6)}`} · ${phase} · ${opts.motion} · ${opts.surface}`;
  const startJob=job=>{job.frame.dataset.warming=false;resetStage(job);const feedNow=Date.now();job.s.bottomScores.anchor=feedNow-job.feed.elapsedMs;job.s.bottomScores.holdAt=job.opts.feedPlayback==='pin'?feedNow:0;job.started=performance.now();render(job);job.error=null;job.label.textContent='Sampling…';};
- const enterPhase=job=>{if(['out','update','return','interrupt'].includes(phase))job.started=performance.now();if(phase==='update'){job.s=updateFixture233(job.s);render(job);}if(['out','interrupt'].includes(phase))out(job);if(phase==='return'){const saved=structuredClone(job.s);out(job);setTimeout(()=>{if(token!==run)return;job.s=saved;job.s.program.takeId+=2;render(job);},120);}};
+ const enterPhase=job=>{if(['out','update','return','interrupt'].includes(phase))job.started=performance.now();if(phase==='update'){job.s=updateFrameFixture246(job.s);render(job);}if(['out','interrupt'].includes(phase))out(job);if(phase==='return'){const saved=structuredClone(job.s);out(job);setTimeout(()=>{if(token!==run)return;job.s=saved;job.s.program.takeId+=2;render(job);},120);}};
  const recordError=(job,error)=>{if(token!==run)return;job.error=String(error);job.card.dataset.error=true;job.label.textContent=job.error;records.push({id:job.entry.id,...opts,error:job.error});};
  const settledPhase=['hold','out','update','return'].includes(phase);
  if(settledPhase&&!await prepareEntryBatch234(currentJobs,startJob,()=>token===run,recordError))return;
@@ -185,7 +255,7 @@ async function draw(live=false){
    if(job.target>0)await sleep(Math.max(0,job.target-(performance.now()-job.started)));
    else if(phase==='in'||phase==='out')pinPhaseZero234(job,priorAnimations);
    if(token!==run)return;
-   const capture=freezeFrame234(job.stage);job.stage=capture.stage;const report=diagnostics(job,capture);report.timelineZero=!!job.timelineZero;records.push(report);
+   const capture=await freezeRenderedFrame246(job,()=>token===run);if(!capture)return;job.stage=capture.stage;const report=diagnostics(job,capture);report.timelineZero=!!job.timelineZero;records.push(report);
    job.label.textContent=`${phase} · ${job.timelineZero?'CSS timeline 0 ms':phase==='hold'?`paused ${report.elapsedMs} ms after entrance start`:`requested ${Math.round(job.target)} ms / paused ${report.elapsedMs} ms`} · ${report.brokenImages.length} failed / ${report.pendingImages.length} pending images · ${report.overflow.length} overflow flags`;fit();
   }catch(error){recordError(job,error);}
  }
@@ -199,5 +269,5 @@ $('next').onclick=()=>{page=Math.min(Math.ceil(cases.length/6)-1,page+1);draw();
 for(const[id,sign]of[['backFrame',-1],['forwardFrame',1]])$(id).onclick=()=>{$('time').value=Math.max(0,Number($('time').value)+sign*1000/60).toFixed(3);draw();};
 for(const id of ['phase','motion','outMotion','surface','bottom','feed','bug','view','crop','teamMarks','brandingMarks','feedSlot','feedState','feedLeague','feedPlayback'])$(id).onchange=()=>draw();$('scope').onchange=()=>{list();draw();};$('case').onchange=()=>{if($('view').value==='grid')page=Math.floor(cases.findIndex(c=>c.id===$('case').value)/6);draw();};
 for(const status of ['pass','fail'])$(status).onclick=()=>{if(!records.length||$(status).disabled)return;findings.push({at:new Date().toISOString(),status,note:$('note').value,frames:structuredClone(records)});$('coverage').textContent=`${findings.length} reviewed frame sets recorded · export before reloading`;$('note').value='';};
-$('export').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({build:'234-in-progress',findings},null,2)],{type:'application/json'}));a.href=url;a.download='graphics-frame-findings234.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('export').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({build:'graphics-reference246',availableTypes:new Set(data.cases.map(entry=>entry.type)).size,availableCases:data.cases.length,findings},null,2)],{type:'application/json'}));a.href=url;a.download='graphics-frame-findings246.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 list();const p=new URLSearchParams(location.search);for(const key of controls)if(p.has(key))$(key).value=p.get(key);for(const key of ['bottom','feed','bug'])if(p.has(key))$(key).checked=p.get(key)==='true';if(p.has('scope'))list();if(p.has('case')){$('case').value=p.get('case');page=Math.max(0,Math.floor(cases.findIndex(c=>c.id===p.get('case'))/6));}await draw();

@@ -1,0 +1,53 @@
+FOX graphics reference update 246 — 2026-12-11
+
+Changes
+- QB introduction: rebuilt 520 x 1010 shell, darker ribbed side/depth,
+  portrait layering, tighter name spacing and translucent information plate.
+- QB team logo now uses a 408 x 408 box. The previous 376 x 285 box
+  constrained square logo files to 285 px. Actual artwork is approximately
+  43% larger, with a raised position behind the portrait.
+- Packaged wide headshots and tall uploaded cutouts use separate sizing.
+- QB entrance moves the assembly upward over 434 ms; copy settles separately
+  over 567 ms. Exit moves the assembly downward over 300 ms.
+- Coach ribbon uses an angular contour weave and a darker name lane.
+- Commentator badge begins its 300 ms rise after an 820 ms delay.
+- Frame panel now includes campaign designs and real QB portrait cases:
+  434 cases across 49 displayed types, including the two score-feed surfaces.
+- Positive-time frame sampling waits for a rendered display tick and reports
+  actual timing. The zero-time sample remains immediate.
+- All active renderer/control entry points resolve one version of each core
+  module; control-panel output URLs use update246.
+
+Reference evidence
+- ScreenRecording_10-03-2026 07-18-02_1.mp4: QB 9.168–18.370 s;
+  held geometry at 12 s; independently tracked portrait and copy movement.
+- ScreenRecording_10-06-2026 07-28-57_1.mp4: coach at 5.018 and 25.022 s.
+- ScreenRecording_10-03-2026 07-25-27_1.mp4: commentators 58.6–60.21 s,
+  including a closer 59.45–59.91 s badge inspection.
+
+Validation
+- 68 Node runner tests pass across all eight test entry files. The worker
+  entry additionally aggregates 12 worker regression assertions.
+- Import graph: 28 HTML documents / 23 renderer pages; no missing local
+  module imports or duplicate core renderer/controller module instances.
+- Complete local package preflight passes with 3,601 files checked.
+- Normal browser captures reviewed for all 49 default held cases; no
+  missing artwork or unexpected visible clipping at the overview scale.
+- Separate browser checks: QB enlarged home/away marks, season layout with
+  bottom feed, long name, entrance and exit; coach hold; commentator entrance.
+- QB displacement tests track the decoded reference within 3 px at measured
+  samples. Browser frame captures report actual rather than promised times.
+- Earlier clipped batch screenshots produced text-layout artifacts. Those
+  apparent defects were rechecked with normal browser captures and withdrawn;
+  no unrelated layout changes were made on their basis.
+
+Coverage limits
+This is a targeted reference correction plus a broad held-layout smoke review,
+not proof of every frame/variant matching the broadcasts. The reference QB
+uses illustrated full-body artwork; bundled roster photos are headshots.
+Existing feature and five-row season modes remain adapted layouts, rather
+than the source's three-row/footer layout and delayed gold sweep. The new
+coach texture is reconstructed vector artwork. All 434 variants have not
+been individually source-compared. OBS and physical Stream Deck output were
+not exercised in this update. User logo assignments and saved shows are
+unchanged.

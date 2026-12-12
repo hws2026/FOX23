@@ -1,0 +1,54 @@
+/* Broadcast coordinates measured from 10-03 / 07-18-02, held at 12.0s.
+   The assembly translates as a whole; it is not a stationary reveal mask. */
+.stage .graphics-layer>.qb-sidebar.qb-reference246{
+ left:0;top:auto;bottom:0;width:520px;height:1010px;display:block;
+ transform:none;transform-origin:left bottom;overflow:visible;background:none;
+ border:0;box-shadow:none;filter:none;isolation:isolate;
+}
+.stage:has(> .bottom-scores203) .graphics-layer>.qb-sidebar.qb-reference246{bottom:0;transform:none}
+.stage .qb-reference246::before{
+ inset:0;background:repeating-linear-gradient(143deg,transparent 0 11px,#a7c1c50b 12px 13px,transparent 14px 28px),linear-gradient(110deg,#141c1ee8,#202829cc 60%,#0b1114e8);
+ clip-path:polygon(82px 43px,491px 230px,491px 100%,82px 100%);border:0;z-index:0;
+}
+.stage .qb-reference246 .qb-outer-shell{left:0;top:0;width:520px;height:1010px;z-index:0}
+.stage .qb-reference246 .qb-top-logo{left:82px;top:-14px;width:408px;height:408px;z-index:1;opacity:1;filter:drop-shadow(0 2px 2px #0007)}
+.stage .qb-reference246 .qb-top-logo .team-logo{width:100%;height:100%;object-fit:contain;object-position:50% 50%}
+.stage .qb-reference246 .qb-cutout{left:82px;right:29px;top:48px;bottom:0;width:auto;height:auto;z-index:2;padding:0;overflow:hidden}
+.stage .qb-reference246 .qb-cutout .portrait{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 0;transform:none;filter:none}
+/* Packaged roster photos are wide headshots. Fill the upper portrait area
+   without stretching them into invented full-body artwork. Tall uploads retain
+   the source's full-height portrait treatment. */
+.stage .qb-reference246[data-portrait-layout=headshot] .qb-cutout .portrait{left:50%;top:-78px;width:176%;height:auto;transform:translateX(-50%);object-fit:contain}
+.stage .qb-reference246 .qb-cutout .jersey-number{width:350px;height:350px;margin:80px auto 0;font-size:180px}
+.stage .qb-reference246 .qb-info-plate{left:82px;right:29px;top:417px;padding:0 0 18px;z-index:3;background:linear-gradient(90deg,#0009,#020609a8 60%,#0009);box-shadow:none}
+.stage .qb-reference246 .qb-info-plate::before{display:none}
+.stage .qb-reference246 .qb-team-header{display:none}
+.stage .qb-reference246 .qb-sidebar-name{position:relative;inset:auto;width:100%;height:146px;padding:3px 13px 8px;gap:0;display:flex;flex-direction:column;justify-content:center;background:#02060966;box-shadow:none;border:0;overflow:hidden}
+.stage .qb-reference246 .qb-sidebar-name small{font:italic 900 60px/1 'Arial Black',Arial,sans-serif;letter-spacing:-1.1px;white-space:nowrap}
+.stage .qb-reference246 .qb-sidebar-name strong{font:italic 900 79px/.99 'Arial Black',Arial,sans-serif;letter-spacing:-1.3px;white-space:nowrap;text-overflow:clip}
+.stage .qb-reference246 .qb-sidebar-name small:not(:empty)+strong{translate:0 -10px}
+.stage .qb-reference246 .qb-feature{position:relative;inset:auto;width:100%;height:auto;min-height:0;padding:16px 17px 8px;background:transparent;overflow:hidden}
+.stage .qb-reference246 .qb-feature:not(.qb-season){gap:5px;display:flex;flex-direction:column;justify-content:center}
+.stage .qb-reference246 .qb-feature:not(.qb-season) b{font-size:94px;line-height:1;color:#ffce28}
+.stage .qb-reference246 .qb-feature:not(.qb-season) strong{font-size:58px;line-height:1.04;overflow-wrap:anywhere}
+.stage .qb-reference246 .qb-feature:not(.qb-season) p{font-size:35px;line-height:1.12;margin:6px 0 0;color:#f2f3f3;white-space:normal;text-wrap:balance}
+.stage .qb-reference246 .qb-feature p.qb-context-yellow{color:#ffce28}
+.stage .qb-reference246 .qb-season header{font:700 36px/1.06 'DIN Condensed','Arial Narrow',sans-serif;letter-spacing:0;margin:0 0 13px;color:#ffce28;text-align:center}
+.stage .qb-reference246 .qb-season dl>div{min-height:53px;padding:5px 0;gap:10px;border:0}
+.stage .qb-reference246 .qb-season dt{font:italic 30px/1.05 'DIN Condensed','Arial Narrow',sans-serif}
+.stage .qb-reference246 .qb-season dd{font:italic 700 40px/1.05 'DIN Condensed','Arial Narrow',sans-serif;flex-shrink:0}
+.stage .graphics-layer.animate-in[data-motion=auto]>.qb-sidebar.qb-reference246{animation:qb246-enter .434s linear both;clip-path:none}
+.stage .graphics-layer.animate-in[data-motion=auto]>.qb-reference246 .qb-info-plate{animation:qb246-copy-in .567s linear both}
+.stage .graphics-layer.leaving[data-motion=auto]:has(>.qb-reference246){animation:none!important;opacity:1}
+.stage .graphics-layer.leaving[data-motion=auto]>.qb-sidebar.qb-reference246{animation:qb246-exit .30s linear both;clip-path:none}
+/* Displacements tracked against the source portrait at decoded frame times. */
+@keyframes qb246-enter{0%{translate:0 1080px}7.7%{translate:0 770px}15.4%{translate:0 594px}23.1%{translate:0 458px}30.8%{translate:0 350px}38.5%{translate:0 262px}46.2%{translate:0 192px}53.8%{translate:0 134px}61.5%{translate:0 90px}69.2%{translate:0 56px}76.9%{translate:0 30px}84.6%{translate:0 12px}92.3%{translate:0 4px}100%{translate:0 0}}
+@keyframes qb246-copy-in{0%{translate:0 480px}35.3%{translate:0 296px}41.2%{translate:0 246px}47.1%{translate:0 204px}52.9%{translate:0 166px}58.8%{translate:0 132px}64.7%{translate:0 102px}70.6%{translate:0 72px}76.5%{translate:0 48px}82.4%{translate:0 26px}88.2%{translate:0 12px}94.1%{translate:0 2px}100%{translate:0 0}}
+@keyframes qb246-exit{0%{translate:0 0}11.1%{translate:0 2px}22.2%{translate:0 14px}33.3%{translate:0 42px}44.4%{translate:0 90px}55.6%{translate:0 166px}66.7%{translate:0 282px}77.8%{translate:0 460px}88.9%{translate:0 734px}100%{translate:0 1080px}}
+@media(prefers-reduced-motion:reduce){
+ .stage .graphics-layer.animate-in[data-motion=auto]>.qb-sidebar.qb-reference246,
+ .stage .graphics-layer.animate-in[data-motion=auto]>.qb-reference246 .qb-info-plate{animation:none!important;translate:none}
+ .stage .graphics-layer.leaving[data-motion=auto]>.qb-sidebar.qb-reference246{animation:none!important;opacity:0}
+}
+
+.stage .qb-reference246 .qb-sidebar-name small:empty{display:none}

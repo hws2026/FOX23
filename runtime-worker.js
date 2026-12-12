@@ -16,7 +16,7 @@ async function init(){
  py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.29.2/full/'});
  postMessage({kind:'runtime-startup',stage:'assets'});
  py.FS.mkdirTree('/studio/data');py.FS.mkdirTree('/studio/catalog');py.FS.mkdirTree('/studio/broadcast-logos226');py.FS.mkdirTree('/studio/broadcast-logos236');
- for(const [url,path] of [['core.py?v=update240','/studio/core.py'],['broadcast-logos226/assignments.json','/studio/broadcast-logos226/assignments.json'],['broadcast-logos236/mlb-assignments.json','/studio/broadcast-logos236/mlb-assignments.json'],['team_library.py?v=photos163','/studio/team_library.py'],['nfl-2026.json?v=photos163','/studio/catalog/nfl-2026.json']]){
+ for(const [url,path] of [['core.py?v=update247','/studio/core.py'],['broadcast-logos226/assignments.json','/studio/broadcast-logos226/assignments.json'],['broadcast-logos236/mlb-assignments.json','/studio/broadcast-logos236/mlb-assignments.json'],['team_library.py?v=update247','/studio/team_library.py'],['nfl-2026.json?v=update247','/studio/catalog/nfl-2026.json'],['catalog-baseline247.json?v=update247','/studio/catalog/catalog-baseline247.json']]){
   const r=await fetch(url);if(!r.ok)throw Error('Cannot load '+url);py.FS.writeFile(path,await r.text());
  }
  if(saved){py.FS.writeFile('/studio/data/game.json',JSON.stringify(saved.state));py.FS.writeFile('/studio/data/team-library.json',JSON.stringify(saved.library));}
@@ -39,15 +39,18 @@ onmessage=({data})=>{queue=queue.then(async()=>{let needsRollback=false;try{
   const s=data.request.snapshot;
   if(!s?.state?.teams||!s.state.game||!s.state.program||!s.library)throw Error('Invalid cloud snapshot.');
   py.globals.set('cloud_snapshot_json',JSON.stringify(s));
-  py.runPython("cloud_snapshot = core.json.loads(cloud_snapshot_json)\ncore.STATE.clear()\ncore.STATE.update(cloud_snapshot['state'])\ncore.LIBRARY.overrides = cloud_snapshot['library']\ncore.LIBRARY.teams = core.copy.deepcopy(core.LIBRARY.seed)\ncore.LIBRARY.teams.update(core.LIBRARY.overrides)\ncore.ensure_assets()");
+  py.runPython("cloud_snapshot = core.json.loads(cloud_snapshot_json)\ncore.STATE.clear()\ncore.STATE.update(cloud_snapshot['state'])\ncore.LIBRARY.overrides = cloud_snapshot['library']\ncore.reconcile_catalog247()\ncore.ensure_assets()");
   postMessage({id:data.id,result:{status:200}});return;
  }
  needsRollback=!cloudMode;
  py.globals.set('request_json',JSON.stringify(data.request));
  const result=JSON.parse(py.runPython('core.pages_request(request_json)'));
+ // Cloud confirmation requests a snapshot explicitly. Avoid serializing the
+ // entire embedded-asset library again for every cloud state/action request.
+ if(!cloudMode){
  const snapshot=JSON.parse(py.runPython('core.pages_snapshot()'));
  const encoded=JSON.stringify(snapshot);
- if(!cloudMode&&encoded!==lastSaved){
+ if(encoded!==lastSaved){
   // Stage the next checkpoint before committing. A quota/transaction failure
   // must never publish the edit or leave it for a later poll to save silently.
   py.runPython('worker_pending231 = '+checkpoint231);
@@ -56,6 +59,7 @@ onmessage=({data})=>{queue=queue.then(async()=>{let needsRollback=false;try{
   try{py.runPython('worker_checkpoint231 = worker_pending231\ndel worker_pending231');}
   catch(e){recoveryError=Error('The show was saved, but the controller must reload before continuing. '+String(e.message||e));throw recoveryError;}
   lastSaved=encoded;
+ }
  }
  needsRollback=false;
  postMessage({id:data.id,result});

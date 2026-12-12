@@ -1,4 +1,4 @@
-import {renderGraphics,updateClocks,graphicNames} from './graphics.js?v=update240';
+import {renderGraphics,updateClocks,graphicNames} from './graphics.js?v=update246';
 import {caseState233,updateFixture233} from './graphics-audit233-model.js?v=update240';
 
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));

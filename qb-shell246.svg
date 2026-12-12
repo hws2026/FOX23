@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1010">
+ <defs>
+  <linearGradient id="spine"><stop stop-color="#10191b"/><stop offset=".14" stop-color="#3e5051"/><stop offset=".35" stop-color="#1b292b"/><stop offset=".8" stop-color="#1b2425"/><stop offset="1" stop-color="#080d0f"/></linearGradient>
+  <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#718181"/><stop offset=".12" stop-color="#314345"/><stop offset=".43" stop-color="#1b2a2d"/><stop offset=".64" stop-color="#070e10"/><stop offset="1" stop-color="#34474a"/></linearGradient>
+  <linearGradient id="bevel"><stop stop-color="#071011"/><stop offset=".3" stop-color="#5d7273"/><stop offset=".48" stop-color="#263a3c"/><stop offset="1" stop-color="#0e171a"/></linearGradient>
+  <pattern id="ribs" width="57" height="42" patternUnits="userSpaceOnUse"><path d="M0 0L31 10V27L0 17Z" fill="url(#rib)"/><path d="M31 10L49 2V19L31 27Z" fill="#142327"/><path d="M2 1L30 10L47 3" fill="none" stroke="#879596" stroke-opacity=".3" stroke-width="2"/><path d="M8 29L29 36L48 29" fill="none" stroke="#050c0e" stroke-width="5"/></pattern>
+  <clipPath id="spine-clip"><path d="M20 0L82 43V1010H20Z"/></clipPath>
+  <clipPath id="right-clip"><path d="M491 220L518 240V1010H491Z"/></clipPath>
+ </defs>
+ <path d="M20 0L82 43V1010H20Z" fill="url(#spine)"/>
+ <path d="M27 10L75 45V1010H27Z" fill="url(#ribs)" clip-path="url(#spine-clip)"/>
+ <path d="M19 0L25 5V1010H19Z" fill="url(#bevel)"/>
+ <path d="M75 39L83 44V1010H75Z" fill="url(#bevel)"/>
+ <path d="M82 43L491 220L518 240L491 231L82 49Z" fill="#253638"/>
+ <path d="M83 45L490 222" stroke="#728283" stroke-width="1.5" opacity=".38"/>
+ <path d="M491 220L518 240V1010H491Z" fill="url(#bevel)"/>
+ <path d="M496 220H520V1010H496Z" fill="url(#ribs)" clip-path="url(#right-clip)" opacity=".64"/>
+ <path d="M491 231V1010" stroke="#657c7d" stroke-width="3"/>
+ <path d="M82 49V1010M516 241V1010" stroke="#060b0d" stroke-width="3"/>
+</svg>

@@ -1,0 +1,73 @@
+{
+  "catalogVersion": 247,
+  "reviewedAt": "2026-12-12T04:00:34.140551+00:00",
+  "scope": "Demographic and duplicate-ID anomaly scan of every downloaded roster row; targeted official-club verification of flagged identities. This is not a claim that all 32 club rosters were independently reconciled.",
+  "rawTeamCount": 32,
+  "rawPlayerCount": 2594,
+  "publishedPlayerCount": 2592,
+  "checks": {
+    "duplicateIds": 0,
+    "knownAgeUnder18": 0,
+    "knownAgeOver46": 1,
+    "birthBefore1980": 1,
+    "debutBefore2000": 0,
+    "experienceAtLeast20": 0,
+    "missingBirthDates": 2,
+    "otherKnownAgeRange": [
+      21,
+      41
+    ]
+  },
+  "exclusions": [
+    {
+      "teamId": "nfl-28",
+      "playerId": "nfl-2548591",
+      "name": "Billy Kilmer",
+      "providerClaim": {
+        "position": "RB",
+        "jersey": "17",
+        "status": "Active",
+        "dateOfBirth": "1939-09-05T08:00Z",
+        "age": 87
+      },
+      "decision": "Exclude historical retired player from current Washington roster. Official current roster and depth chart omit him; official club history identifies him as a retired quarterback who played 1971\u20131978.",
+      "sources": [
+        "https://www.commanders.com/team/players-roster/",
+        "https://www.commanders.com/team/depth-chart",
+        "https://www.commanders.com/news/billy-kilmer-3447566"
+      ]
+    },
+    {
+      "teamId": "nfl-16",
+      "playerId": "nfl-4687486",
+      "name": "Matt Lauter",
+      "providerClaim": {
+        "status": "Practice Squad",
+        "dateOfBirth": null
+      },
+      "decision": "Exclude stale Minnesota assignment. Minnesota recorded his waiver on 2026-08-30 and current roster omits him. New Orleans official transactions document a subsequent 2026-11-10 signing; its current roster also omits him. No replacement team is inferred.",
+      "sources": [
+        "https://www.vikings.com/team/transactions/2026",
+        "https://www.vikings.com/team/players-roster/",
+        "https://www.neworleanssaints.com/team/transactions/2026",
+        "https://www.neworleanssaints.com/team/players-roster/"
+      ]
+    }
+  ],
+  "retainedFlaggedRows": [
+    {
+      "teamId": "nfl-20",
+      "playerId": "nfl-4599158",
+      "name": "Al-Jay Henderson",
+      "flag": "Missing provider birth date",
+      "decision": "Retained: current Jets official roster lists him on the practice squad, with age N/A.",
+      "source": "https://www.newyorkjets.com/team/players-roster/"
+    }
+  ],
+  "starterCheck": {
+    "slots": 896,
+    "excludedPlayersUsedAsStarters": 0,
+    "allSelectedIdsStillInTeamRoster": true
+  },
+  "policy": "Corrections are exact team/player-ID exceptions for release 247. Missing DOB/headshots and age alone do not trigger deletion. Original provider responses are retained unchanged."
+}

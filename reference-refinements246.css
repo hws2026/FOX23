@@ -1,0 +1,18 @@
+/* Reference: 10-06 / 07-28-57, coach holds at 5.018s and 25.022s.
+   The coach ribbon uses an interlocking contour face, with a darker name lane. */
+.staff-ribbon234 .spotlight-face{
+  background:
+    url('./assets/coach-contours246.svg') center/320px 96px repeat,
+    linear-gradient(180deg,#00000024 0 35%,transparent 35%),
+    linear-gradient(105deg,color-mix(in srgb,var(--team),#000 30%),color-mix(in srgb,var(--team),#000 20%) 48%,color-mix(in srgb,var(--team),#000 35%));
+}
+
+/* Reference: 10-03 / 07-25-27. Rails start at about 58.70s, names
+   settle by 59.40s; badge is absent at 59.533s, rising at 59.617s,
+   and fully raised by 59.867s (sampled at 12 fps). */
+.stage .graphics-layer.animate-in[data-motion=auto]>.announcer.announcer234 .announcer234-badge{
+  animation:announcer234-badge-in .30s .82s ease-out both!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .stage .graphics-layer.animate-in[data-motion=auto]>.announcer.announcer234 .announcer234-badge{animation:none!important}
+}

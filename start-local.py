@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 DEFAULT_PORT = 5502
 REQUIRED = (
     'index.html', 'overlay.html', 'boot.js', 'bridge.js', 'runtime-worker.js',
-    'core.py', 'team_library.py', 'nfl-2026.json', 'panel.js', 'panel.css',
+    'core.py', 'team_library.py', 'nfl-2026.json', 'catalog-baseline247.json', 'panel.js', 'panel.css',
     'graphics.js', 'graphics.css', 'cloud/config.js', 'cloud/sync.js',
     'cloud/delta.js', 'broadcast-logos226/assignments.json',
     'broadcast-logos236/mlb-assignments.json',

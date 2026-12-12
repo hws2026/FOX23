@@ -1,0 +1,78 @@
+FOX23 — roster, starter and asset update 247
+Reviewed December 11, 2026 (America/New_York)
+
+Roster and published starter coverage
+- All 32 NFL teams refreshed from ESPN's 2026 regular-season roster endpoint.
+- 2,592 players: 188 additions, 84 departures and 152 team transfers compared with
+  the September 22 catalog. Stable provider player identities retained.
+- Roster/depth retrieval: 2026-12-12 03:48 UTC (December 11 in New York).
+- 896 valid assignments: 10 offense, 11 defense, 1 quarterback and 6 special-team
+  roles per team. The provider's base defense is retained: 13 teams use 4-3-4,
+  19 teams use 3-4-4. FS and SS map to the renderer's actual slot order.
+- These are published depth charts, not a prediction of active game-day starters.
+  Provider injury/status labels are shown in the player picker. No inferred
+  replacement for an injured player is represented as a published starter.
+- Current rosters do not imply refreshed statistics. Existing season statistics
+  remain dated September 22; new players have unavailable statistics, not zeros.
+- Source URLs and retrieval dates remain attached to each team/player. Example:
+  https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/22/depthcharts
+
+Team selection and saved-show behavior
+- Selecting home or away loads the team's published starters into Team Builder.
+- Saved manual lineups remain manual. The explicit "Use latest published
+  starters" button restores available published slots.
+- An old catalog is merged field by field against a compact baseline, preserving
+  operator edits, custom uploads, cleared photos, custom people and deletions.
+- Local saves, imported shows and confirmed cloud snapshots retain lineup mode
+  and source metadata. A second refresh is idempotent.
+
+Asset behavior
+- Catalog player and coach images are exposed through the team endpoint and
+  searchable by team, person and role in Asset Library. Assignment labels include
+  teams outside the selected matchup.
+- Catalog images do not add thousands of rows to a saved show or consume its
+  1,000-row saved-asset allowance. Assigning a catalog image works with that
+  allowance full. Renaming pins only the selected image.
+- Uploaded images and operator names take precedence when merging asset lists.
+- The static assets/catalog-assignments247.json manifest records final coverage;
+  it is an audit file, not a required browser startup file.
+
+Verification
+- Isolated browser at 127.0.0.1:5504, independent of the user's saved show:
+  Arizona away populated all offensive, defensive, quarterback and special slots;
+  Buffalo home populated its own lineup. Kyle Allen manual selection persisted;
+  the published-starter button restored Josh Allen and depth-chart mode.
+- Off-matchup searches found Lamar Jackson/BAL and Sean McVay/LAR with correct
+  assignment labels and successfully decoded local portraits.
+- Regression coverage includes migration, custom upload and cleared-photo
+  preservation, explicit manual lineups, source mapping, duplicate identity
+  handling, bounded saved assets, rollback and all existing renderer/controller
+  regression checks. Final check totals and asset coverage are recorded below.
+
+Final asset coverage
+- 32 teams have both logo and heroLogo linked to their supplied broadcast mark,
+  including the WSH catalog / WAS artwork alias. Operator logo overrides survive.
+- 2,589 of 2,592 players and all 957 current coaches have portraits.
+- All 32 official coaching pages were refreshed on December 11 (New York time).
+- 224 new linked portraits, 50,249,730 bytes. All 3,578 assigned image files decode
+  and pass the controller's image-path validator. Versioned filenames preserve
+  previously assigned files and avoid serving stale cached portraits.
+- No provider portrait exists for Jack Strand (ATL), Treyvhon Saunders (HOU),
+  or Maceo Beard-Aigret (MIN). Their name/number fallback remains available.
+- Excluded two confirmed provider errors: historical Billy Kilmer (WSH) and
+  Matt Lauter's stale Minnesota assignment. Exact evidence and source URLs are
+  recorded in roster-data-audit247.json. Neither was a starter.
+- The download retry completed successfully; no network failures remain.
+
+Maintenance scope
+- This is a dated release update, not automatic daily roster synchronization.
+- A future release must update its catalog version and baseline lineage together;
+  rerunning this release's builder does not overwrite version247 saved overrides.
+
+Final validation
+- 74 Node test entries passed, including 18 lineup/migration, 11 asset and
+  6 catalog Python tests invoked by that runner; 12 worker checks also passed.
+- Complete-package preflight passed.
+- Final fresh browser instance loaded Arizona's supplied logo in the scorebug
+  automatically and decoded Jam Miller's new versioned portrait with its ATL
+  player assignment.

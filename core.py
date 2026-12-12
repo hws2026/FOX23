@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse, parse_qs
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
-from team_library import TeamLibrary, empty_lineup
+from team_library import TeamLibrary, clean_lineup, empty_lineup
 PUBLIC = ROOT / 'public'
 LOCK = threading.RLock()
 DATA = Path(os.environ.get('BROADCAST_DATA', str(ROOT / 'data')))
@@ -93,7 +93,7 @@ def remaining(c):
 def save():
     tmp=STATE_FILE.with_suffix('.tmp'); tmp.write_text(json.dumps(STATE,ensure_ascii=False)); tmp.replace(STATE_FILE)
 def valid_image(v):
-    return isinstance(v,str) and (v in BUNDLED_ASSET_PATHS or bool(__import__('re').fullmatch(r'assets/headshots/(?:nfl-[0-9]+|coach-[a-f0-9]+)\.(?:png|jpg|webp|gif)',v)) or v=='' or (len(v)<3500000 and any(v.startswith('data:image/'+x+';base64,') for x in ['png','jpeg','webp'])))
+    return isinstance(v,str) and (v in BUNDLED_ASSET_PATHS or bool(__import__('re').fullmatch(r'assets/headshots/(?:nfl-[0-9]+|coach-[a-f0-9]+)(?:-247-[a-f0-9]{12})?\.(?:png|jpg|webp|gif)',v)) or v=='' or (len(v)<3500000 and any(v.startswith('data:image/'+x+';base64,') for x in ['png','jpeg','webp'])))
 def bounded_text(v,n=120):
     if not isinstance(v,str) or len(v)>n: raise ValueError('Text is too long or invalid.')
     return v.strip()
@@ -114,13 +114,25 @@ def split_source_url(value):
 def restored_person_metadata(row):
     """Validate exported catalog fields without trusting arbitrary imported keys."""
     metadata={}
-    for key in ['sourceId','statsStatus','status','sourceUrl','statsSource','photoSource']:
+    for key in ['sourceId','statsStatus','status','sourceUrl','statsSource','photoSource','statsFetchedAt','rosterGroup','rosterFetchedAt']:
         if key not in row:continue
         value=bounded_text(row[key],2048 if key in ['sourceUrl','statsSource','photoSource'] else 120)
         if key in ['sourceUrl','statsSource','photoSource'] and value:
             url=urlparse(value)
             if url.scheme not in ['http','https'] or not url.netloc:raise ValueError('Invalid person source URL.')
         metadata[key]=value
+    if 'injuries' in row:
+        injuries=row['injuries']
+        if not isinstance(injuries,list) or len(injuries)>20:raise ValueError('Invalid player injury information.')
+        clean=[]
+        for injury in injuries:
+            if not isinstance(injury,dict):raise ValueError('Invalid player injury entry.')
+            clean.append({key:bounded_text(injury[key],120) for key in ['status','date'] if key in injury})
+        metadata['injuries']=clean
+    if 'statsSeason' in row:
+        value=row['statsSeason']
+        if type(value) is not int or not 1900<=value<=2200:raise ValueError('Invalid statistics season.')
+        metadata['statsSeason']=value
     if 'seasonStats' in row:
         categories=row['seasonStats']
         if not isinstance(categories,dict) or len(categories)>24:raise ValueError('Invalid season statistics.')
@@ -178,6 +190,31 @@ def merge_assets(current,incoming):
         if row['id'] in ids:row['id']='asset-'+uuid.uuid4().hex
         items.append(row);sources.add(row['src']);ids.add(row['id'])
     return {'items':items}
+
+def catalog_assets247():
+    """Expose linked catalog files without copying thousands of rows into show saves."""
+    assets={}
+    for team_id,team in LIBRARY.teams.items():
+        team_name=team.get('name',team_id);abbr=team.get('abbr','')
+        for group,kind in [('roster','player'),('staff','coach')]:
+            for person in team.get(group,[]):
+                src=person.get('photo','');person_id=person.get('id','')
+                if not person_id or not src.startswith('assets/headshots/') or not valid_image(src):continue
+                key='catalog-'+kind+'-'+person_id
+                if not re.fullmatch(r'[A-Za-z0-9_-]{1,120}',key):continue
+                item=assets.setdefault(key,{'id':key,'name':person.get('name') or kind.title(),'filename':Path(src).name,'src':src,'kind':kind,'personId':person_id,'assignments':[]})
+                # A stale/custom library can retain the same identity on another team.
+                # Never attach a different image to that identity's first catalog row.
+                if item['src']!=src:continue
+                item['assignments'].append({'teamId':team_id,'teamName':team_name,'teamAbbr':abbr,'personId':person_id,'name':person.get('name',''),'role':person.get('role') or person.get('position','')})
+    return {'items':list(assets.values())}
+
+def find_asset247(key):
+    item=next((row for row in STATE['assetLibrary']['items'] if row['id']==key),None)
+    if item is None and isinstance(key,str) and key.startswith('catalog-'):
+        item=next((row for row in catalog_assets247()['items'] if row['id']==key),None)
+    if item is None:raise ValueError('Choose an asset from the library.')
+    return item
 
 def ensure_assets():
     global _asset_checked_library
@@ -272,6 +309,26 @@ for side in ['away','home']:
     team.setdefault('staff',[{'id':side+'-head-coach','name':team['coach'],'role':'HEAD COACH','detail':''}] if team.get('coach') else [])
     STATE['lineups'][side].setdefault('specialTeams',{key:next((p['id'] for p in team['roster'] if p['position']==pos),'') if pos else '' for key,pos in [('kicker','K'),('punter','P'),('holder',None),('longSnapper',None),('kickReturner',None),('puntReturner',None)]})
 
+ASSIGNED_TEAM_FIELDS247=['name','shortName','abbr','color','secondary','logo','heroLogo','coach','record','roster','staff','catalogId','catalogVersion','source','startingLineup','lineupSource','photoCatalogVersion']
+def assigned_team247(team,lineup_source):
+    result={key:copy.deepcopy(team[key]) for key in ASSIGNED_TEAM_FIELDS247 if key in team}
+    if team.get('id') in LIBRARY.seed:result['catalogId']=team['id']
+    result['lineupSource']=lineup_source
+    return result
+
+def reconcile_catalog247():
+    """Refresh dated catalog defaults in local and cloud snapshots, preserving edits."""
+    LIBRARY.reconcile_overrides()
+    for side,key in STATE.get('teamSelections',{}).items():
+        if side not in ['away','home'] or key not in LIBRARY.seed:continue
+        current=copy.deepcopy(STATE['teams'][side]);current['lineup']=copy.deepcopy(STATE['lineups'][side])
+        refreshed=LIBRARY.reconcile_team(key,current)
+        lineup,mode=LIBRARY.lineup_for(refreshed)
+        STATE['teams'][side]=assigned_team247(refreshed,mode)
+        STATE['lineups'][side]=lineup
+
+reconcile_catalog247()
+
 # Keep each graphic's fields, and each team's person/stats, independently.
 STATE['program'].setdefault('cueLibrary',{})
 if not STATE['program']['cueLibrary']:
@@ -306,7 +363,7 @@ def update(action,p):
     ensure_assets()
     _update(action,p)
     normalize_score_leagues238(STATE)
-    if action in ['team','roster','staff','lineup']:
+    if action in ['team','roster','staff','lineup','library_starters']:
         side=p.get('team','away');key=STATE.get('teamSelections',{}).get(side)
         if key:
             old=LIBRARY.get(key);old.update(copy.deepcopy(STATE['teams'][side]));old['lineup']=copy.deepcopy(STATE['lineups'][side]);LIBRARY.put(old)
@@ -321,14 +378,18 @@ def _update(action,p):
         clean=[asset_item(row,upload=True) for row in rows]
         STATE['assetLibrary']=merge_assets(STATE['assetLibrary'],{'items':clean})
     elif action=='asset_rename':
-        item=next((row for row in STATE['assetLibrary']['items'] if row['id']==p.get('id')),None)
-        if item is None:raise ValueError('Choose an asset from the library.')
+        item=find_asset247(p.get('id'))
         name=bounded_text(p.get('name',''),120)
         if not name:raise ValueError('Enter an asset name.')
+        if item not in STATE['assetLibrary']['items']:
+            existing=next((row for row in STATE['assetLibrary']['items'] if row['src']==item['src']),None)
+            if existing is not None:item=existing
+            else:
+                if len(STATE['assetLibrary']['items'])>=ASSET_LIMIT:raise ValueError('The saved asset library is full. Catalog photos can still be assigned without renaming.')
+                item=asset_item(item);STATE['assetLibrary']['items'].append(item)
         item['name']=name
     elif action=='asset_assign':
-        item=next((row for row in STATE['assetLibrary']['items'] if row['id']==p.get('id')),None)
-        if item is None:raise ValueError('Choose an asset from the library.')
+        item=find_asset247(p.get('id'))
         target=p.get('target')
         if not isinstance(target,dict):raise ValueError('Choose where to assign the asset.')
         kind=target.get('type');src=item['src'];slot=target.get('side')
@@ -444,14 +505,23 @@ def _update(action,p):
             original=copy.deepcopy(STATE['teams'][side]);original['lineup']=copy.deepcopy(STATE['lineups'][side]);LIBRARY.put(original)
         # Switching teams retains scores/clocks, but removes stale player-specific cues.
         STATE.setdefault('teamSelections',{})[side]=key
-        STATE['teams'][side]={k:copy.deepcopy(t[k]) for k in ['name','shortName','abbr','color','secondary','logo','heroLogo','coach','record','roster','staff']}
-        STATE['lineups'][side]=copy.deepcopy(t.get('lineup') or empty_lineup(t))
+        lineup,mode=LIBRARY.lineup_for(t)
+        STATE['teams'][side]=assigned_team247(t,mode)
+        STATE['lineups'][side]=lineup
         for ck in list(STATE['program']['cueLibrary']):
             if ck.endswith(':'+side):del STATE['program']['cueLibrary'][ck]
         if STATE['preview'].get('team')==side:STATE['preview']=initial_cue(STATE['preview']['type'],side)
         if STATE['program']['graphic'].get('team')==side and STATE['program']['graphic']['type'] in TEAM_CUES:
             STATE['program']['graphic']={'type':'none'};STATE['program']['takeId']+=1
         if STATE['program'].get('qbStats',{}).get('team')==side:STATE['program']['qbStats']={'visible':False,'team':side}
+    elif action=='library_starters':
+        key=STATE.get('teamSelections',{}).get(side)
+        if not key:raise ValueError('Choose a saved team before loading its published starters.')
+        catalog=LIBRARY.get(key)
+        current=copy.deepcopy(STATE['teams'][side]);current.update(startingLineup=catalog.get('startingLineup'),source=catalog.get('source',{}),lineup=STATE['lineups'][side])
+        lineup,mode=LIBRARY.lineup_for(current,force=True)
+        STATE['lineups'][side]=lineup
+        STATE['teams'][side]['lineupSource']=mode
     elif action=='load_season_stats':
         player=next((x for x in STATE['teams'][side]['roster'] if x['id']==p.get('playerId')),None)
         passing=(player or {}).get('seasonStats',{}).get('passing',{})
@@ -586,7 +656,7 @@ def _update(action,p):
             if not isinstance(stats,dict) or len(stats)>4: raise ValueError('Use up to four player stats.')
             r['stats']={bounded_text(k,16):bounded_text(v,24) for k,v in stats.items()}
             previous=next((x for x in STATE['teams'][side]['roster'] if x['id']==r['id']),{})
-            for key in ['sourceId','seasonStats','statsStatus','status','sourceUrl','statsSource']:
+            for key in ['sourceId','seasonStats','statsStatus','status','sourceUrl','statsSource','statsSeason','statsFetchedAt','photoSource','rosterGroup','rosterFetchedAt','injuries']:
                 if key in previous:r[key]=copy.deepcopy(previous[key])
             r['rookie']=row.get('rookie',previous.get('rookie',False))
             if type(r['rookie']) is not bool: raise ValueError('Rookie must be on or off.')
@@ -629,6 +699,7 @@ def _update(action,p):
             lu[k]=v
         if lu['quarterback'] and lu['quarterback'] in lu['offense']: raise ValueError('Quarterback must be separate from the ten offensive players.')
         STATE['lineups'][side]=lu
+        if set(p)-{'team','rookies'}:STATE['teams'][side]['lineupSource']='manual'
         for player in STATE['teams'][side]['roster']:
             if player['id'] in p.get('rookies',{}): player['rookie']=p['rookies'][player['id']]
     elif action=='preview':
@@ -949,6 +1020,23 @@ def _update(action,p):
             for player,row in zip(STATE['teams'][side]['roster'],t['roster']):
                 player.update(restored_person_metadata(row))
             update('lineup',dict(team=side,**src['lineups'][side]))
+            if t.get('lineupSource') in ['depth-chart','manual','unassigned']:STATE['teams'][side]['lineupSource']=t['lineupSource']
+            if isinstance(t.get('catalogId'),str) and t['catalogId'] in LIBRARY.seed:STATE['teams'][side]['catalogId']=t['catalogId']
+            if 'catalogVersion' in t:
+                if type(t['catalogVersion']) is not int or t['catalogVersion']<0:raise ValueError('Invalid team catalog version.')
+                STATE['teams'][side]['catalogVersion']=t['catalogVersion']
+            if isinstance(t.get('startingLineup'),dict):STATE['teams'][side]['startingLineup']=clean_lineup(STATE['teams'][side],t['startingLineup'])
+            if isinstance(t.get('source'),dict):
+                source={}
+                for field in ['season','seasonType','fetchedAt','rosterFetchedAt','rosterProviderUpdatedAt','providerUpdatedAt','statsFetchedAt','coachesFetchedAt','roster','coaches','coachCoverage','colors','depthChart','depthChartFetchedAt','depthChartCoverage','lineupSource','offenseFormation','defenseFormation','lineupNote']:
+                    value=t['source'].get(field)
+                    if value is None:continue
+                    if field=='season' and type(value) is int:source[field]=value
+                    elif isinstance(value,str):
+                        value=bounded_text(value,600)
+                        if field in ['roster','coaches','colors','depthChart'] and urlparse(value).scheme!='https':continue
+                        source[field]=value
+                STATE['teams'][side]['source']=source
         if isinstance(src.get('bottomScores'),dict):
             update('bottom_scores',{k:v for k,v in src['bottomScores'].items() if k in ['league','leagues','date','auto','playerStats','titleCards','titlesEnabled','leagueTitleCards','leagueNetworks','feedBugGameId']})
             STATE['bottomScores'].update(visible=False,feedBugVisible=False,games=[],holdAt=0,updatedAt=0)
@@ -1027,7 +1115,7 @@ def pages_request(raw):
         expire_timed_graphic();expire_play_clock()
         if endpoint=='teams':
             key=query.get('id','')
-            data=LIBRARY.get(key) if key else {'teams':LIBRARY.summaries(),'selected':STATE.get('teamSelections',{})}
+            data=catalog_assets247() if str(query.get('assets',''))=='1' else LIBRARY.get(key) if key else {'teams':LIBRARY.summaries(),'selected':STATE.get('teamSelections',{})}
         elif endpoint in ['state','export']:
             migrate_score_leagues238()
             if endpoint=='state' and str(query.get('since',''))==str(STATE['revision']):return json.dumps({'status':204})

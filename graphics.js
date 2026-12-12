@@ -1,6 +1,6 @@
 import {campaignGraphic,fitCampaign240} from './campaign240.js?v=update240';
 import{graphic219,names219,fitAdditions219}from'./additions219.js?v=update240';
-import{renderBottomScores}from'./scores-render203.js?v=update240';
+import{renderBottomScores}from'./scores-render203.js?v=update246';
 // Warm the exit artwork before the first operator OUT command.
 const scorebugExitFrames211=Array.from({length:51},(_,i)=>{const img=new Image();img.src=new URL('./assets/scorebug-out219/'+String(i).padStart(2,'0')+'.svg',import.meta.url).href;return img;});
 import{extraGraphic,extraNames}from'./extras194.js?v=update240';
@@ -37,7 +37,7 @@ export function passerRating(comp,att,yards,td,int){
  return Number(((cap((comp/att-.3)*5)+cap((yards/att-3)*.25)+cap(td/att*20)+cap(2.375-int/att*25))/6*100).toFixed(1));
 }
 function qbSeason(c){const comp=Number(c.qbSeasonComp)||0,att=Number(c.qbSeasonAtt)||0,yards=Number(c.qbSeasonYards)||0,td=Number(c.qbSeasonTD)||0,int=Number(c.qbSeasonINT)||0,rating=passerRating(comp,att,yards,td,int);return `<div class="qb-feature qb-season"><header>${esc(c.qbSeasonLabel||'SEASON STATS')}</header><dl>${[['COMP/ATT',comp+'/'+att],['YDS',yards],['TD',td],['INT',int],['PASSER RATING',rating===null?'—':rating.toFixed(1)]].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></div>`;}
-function quarterback(s,c){const t=s.teams[c.team],p=player(t,s.lineups[c.team].quarterback),stat=Object.entries(p.stats)[0]||['STATS','—'],parts=p.name.trim().split(/\s+/),first=parts.length>1?parts.shift():'',last=parts.join(' ');return `<section class="qb-sidebar qb-redesign181" style="${teamStyle(t)}"><img class="qb-outer-shell" src="./qb-shell183.svg?v=188" alt="" aria-hidden="true"><div class="qb-top-logo">${logo(t)}</div><div class="qb-cutout">${portrait(p)}</div><div class="qb-info-plate"><div class="qb-team-header">${esc(t.name)}</div><div class="qb-sidebar-name"><small>${esc(first)}</small><strong>${esc(last)}</strong></div>${c.qbIntroMode==='season'?qbSeason(c):`<div class="qb-feature"><b>${esc(c.qbValue||stat[1])}</b><strong>${esc(c.qbLabel||stat[0])}</strong><p class="${(c.qbContextYellow===true||c.qbContextYellow==='true')?'qb-context-yellow':''}">${esc(c.qbDetail||'SEASON STATS')}</p></div>`}</div></section>`;}
+function quarterback(s,c){const t=s.teams[c.team],p=player(t,s.lineups[c.team].quarterback),stat=Object.entries(p.stats)[0]||['STATS','—'],parts=p.name.trim().split(/\s+/),first=parts.length>1?parts.shift():'',last=parts.join(' ');return `<section class="qb-sidebar qb-redesign181 qb-reference246" style="${teamStyle(t)}"><img class="qb-outer-shell" src="./qb-shell246.svg?v=update246" alt="" aria-hidden="true"><div class="qb-top-logo">${logo(t)}</div><div class="qb-cutout">${portrait(p)}</div><div class="qb-info-plate"><div class="qb-team-header">${esc(t.name)}</div><div class="qb-sidebar-name"><small>${esc(first)}</small><strong>${esc(last)}</strong></div>${c.qbIntroMode==='season'?qbSeason(c):`<div class="qb-feature"><b>${esc(c.qbValue||stat[1])}</b><strong>${esc(c.qbLabel||stat[0])}</strong><p class="${(c.qbContextYellow===true||c.qbContextYellow==='true')?'qb-context-yellow':''}">${esc(c.qbDetail||'SEASON STATS')}</p></div>`}</div></section>`;}
 
 function reporter(s,c){return `<section class="reporter-nameplate"><div class="reporter-network">${networkMark(s)}</div><h1>${esc(c.reporterName||'REPORTER NAME')}</h1></section>`;}
 function coachDock(s,c){
@@ -250,8 +250,8 @@ if(['offense','defense'].includes(c.type)){
 highlightDescriptiveNumbers(layer);
 applyCueHighlights(layer,c);
 syncSplitMedia(root);syncKickoff(root,s,preview);updateKickoff(root);
-fitGraphicLabels(layer);fitAdditions219(layer);fitCampaign240(layer);
-document.fonts?.ready.then(()=>{if(layer.isConnected){fitGraphicLabels(layer);fitAdditions219(layer);fitCampaign240(layer);}});
+fitQbPortrait246(layer);fitGraphicLabels(layer);fitAdditions219(layer);fitCampaign240(layer);
+document.fonts?.ready.then(()=>{if(layer.isConnected){fitQbPortrait246(layer);fitGraphicLabels(layer);fitAdditions219(layer);fitCampaign240(layer);}});
 for(const el of layer.querySelectorAll('.news-body p')){el.style.fontSize='43px';while(el.scrollHeight>el.clientHeight&&parseFloat(el.style.fontSize)>25)el.style.fontSize=(parseFloat(el.style.fontSize)-1)+'px';}
 syncNetworkWatermark(root,s);
 const fitIntro=()=>root.querySelectorAll(".intro-copy strong>span").forEach(el=>{el.style.transform="none";const width=el.getBoundingClientRect().width,available=el.parentElement.getBoundingClientRect().width;el.style.transform=`scaleX(${width?Math.min(1,available/width):1})`;});fitIntro();document.fonts?.ready.then(fitIntro);
@@ -263,6 +263,14 @@ function highlightDescriptiveNumbers(layer){
  for(const el of layer.querySelectorAll('.series192-copy p,.spotlight-detail,.spotlight-context,.staff-plate p,.transition-person p,.referee-copy p')){
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())if(!walker.currentNode.parentElement.closest('.descriptive-number'))nodes.push(walker.currentNode);
   for(const node of nodes){const text=node.textContent;pattern.lastIndex=0;const matches=[...text.matchAll(pattern)];if(!matches.length)continue;const frag=document.createDocumentFragment();let pos=0;for(const m of matches){frag.append(text.slice(pos,m.index));const mark=document.createElement('span');mark.className='descriptive-number';mark.textContent=m[0];frag.append(mark);pos=m.index+m[0].length;}frag.append(text.slice(pos));node.replaceWith(frag);}
+ }
+}
+function fitQbPortrait246(layer){
+ for(const card of layer.querySelectorAll('.qb-reference246')){
+  const img=card.querySelector('.qb-cutout .portrait');
+  if(!img){card.dataset.portraitLayout='fallback';continue;}
+  const fit=()=>{if(img.naturalWidth&&img.naturalHeight)card.dataset.portraitLayout=img.naturalHeight/img.naturalWidth>=1.25?'full':'headshot';};
+  fit();img.onload=fit;
  }
 }
 function fitGraphicLabels(layer){
